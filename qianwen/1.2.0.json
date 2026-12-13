@@ -1,0 +1,863 @@
+{
+  "id": "qianwen",
+  "name": "千问 AI",
+  "nameI18n": {
+    "zh": "千问 AI",
+    "en": "Qianwen AI",
+    "zh_TW": "千問 AI",
+    "ja": "Qianwen AI",
+    "ko": "Qianwen AI",
+    "tr": "Qianwen AI",
+    "vi": "Qianwen AI",
+    "ru": "Qianwen AI"
+  },
+  "version": "1.2.0",
+  "apiVersion": 3,
+  "description": "通过千问 AI 平台进行对话、翻译、语音识别和图片全文识别。",
+  "descriptionI18n": {
+    "zh": "通过千问 AI 平台进行对话、翻译、语音识别和图片全文识别。",
+    "en": "Chat, translation, speech recognition, and image text extraction through the Qianwen AI Platform.",
+    "zh_TW": "透過千問 AI 平台進行對話、翻譯、語音辨識和圖片全文辨識。",
+    "ja": "千問 AI プラットフォームでチャット、翻訳、音声認識、画像の文字抽出を行います。",
+    "ko": "Qianwen AI 플랫폼을 통한 대화, 번역, 음성 인식 및 이미지 텍스트 추출.",
+    "tr": "Qianwen AI Platformu ile sohbet, çeviri, konuşma tanıma ve görüntüden metin çıkarma.",
+    "vi": "Trò chuyện, dịch, nhận dạng giọng nói và trích xuất văn bản từ ảnh qua nền tảng Qianwen AI.",
+    "ru": "Чат, перевод, распознавание речи и извлечение текста из изображений на платформе Qianwen AI."
+  },
+  "permissions": {
+    "network": [
+      "https://maas.qianwenaiapi.com"
+    ],
+    "endpointFields": [
+      "baseUrl"
+    ]
+  },
+  "sharedSettings": [
+    {
+      "key": "baseUrl",
+      "label": "API 基础地址",
+      "type": "text",
+      "defaultValue": "https://maas.qianwenaiapi.com/compatible-mode/v1",
+      "required": true,
+      "labelI18n": {
+        "zh": "API 基础地址",
+        "en": "API base URL",
+        "zh_TW": "API 基礎地址",
+        "ja": "APIベースURL",
+        "ko": "API 기본 URL",
+        "tr": "API temel URL'si",
+        "vi": "URL gốc API",
+        "ru": "Базовый URL API"
+      }
+    },
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "type": "password",
+      "isSecret": true
+    }
+  ],
+  "services": [
+    {
+      "id": "chat",
+      "name": "对话与翻译（LLM）",
+      "nameI18n": {
+        "zh": "对话与翻译（LLM）",
+        "en": "Chat and Translation (LLM)",
+        "zh_TW": "對話與翻譯（LLM）",
+        "ja": "チャットと翻訳（LLM）",
+        "ko": "대화 및 번역 (LLM)",
+        "tr": "Sohbet ve çeviri (LLM)",
+        "vi": "Trò chuyện và dịch (LLM)",
+        "ru": "Чат и перевод (LLM)"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "protocol",
+          "handlers": {
+            "chat": {
+              "protocol": "openai-chat-completions",
+              "task": "chat",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "enable_thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "equals": "auto"
+                    },
+                    "else": {
+                      "$if": {
+                        "$ref": "config.thinkingMode",
+                        "equals": "enabled"
+                      },
+                      "then": true,
+                      "else": false
+                    }
+                  }
+                }
+              }
+            },
+            "translate": {
+              "protocol": "openai-chat-completions",
+              "task": "translate",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "enable_thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "equals": "auto"
+                    },
+                    "else": {
+                      "$if": {
+                        "$ref": "config.thinkingMode",
+                        "equals": "enabled"
+                      },
+                      "then": true,
+                      "else": false
+                    }
+                  }
+                }
+              }
+            },
+            "dictionary": {
+              "protocol": "openai-chat-completions",
+              "task": "dictionary",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "enable_thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "equals": "auto"
+                    },
+                    "else": {
+                      "$if": {
+                        "$ref": "config.thinkingMode",
+                        "equals": "enabled"
+                      },
+                      "then": true,
+                      "else": false
+                    }
+                  }
+                }
+              }
+            },
+            "segmentSubtitle": {
+              "protocol": "openai-chat-completions",
+              "task": "segmentSubtitle",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "enable_thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "equals": "auto"
+                    },
+                    "else": {
+                      "$if": {
+                        "$ref": "config.thinkingMode",
+                        "equals": "enabled"
+                      },
+                      "then": true,
+                      "else": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "chat": {
+          "handler": "chat",
+          "inputModalities": [
+            "text",
+            "image"
+          ],
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "translate": {
+          "handler": "translate",
+          "batch": {
+            "supported": true
+          },
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "dictionary": {
+          "handler": "dictionary",
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "segmentSubtitle": {
+          "handler": "segmentSubtitle",
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "models": [
+        {
+          "id": "qwen3.8-flash",
+          "name": "Qwen3.8-Flash"
+        },
+        {
+          "id": "qwen3.8-max",
+          "name": "Qwen3.8-Max"
+        }
+      ],
+      "settings": [
+        {
+          "key": "model",
+          "label": "模型 ID",
+          "labelI18n": {
+            "zh": "模型 ID",
+            "en": "Model ID",
+            "zh_TW": "模型 ID",
+            "ja": "モデル ID",
+            "ko": "모델 ID",
+            "tr": "Model kimliği",
+            "vi": "ID mô hình",
+            "ru": "ID модели"
+          },
+          "type": "text",
+          "required": true,
+          "defaultValue": "qwen3.8-flash"
+        },
+        {
+          "key": "thinkingMode",
+          "label": "思考模式",
+          "type": "select",
+          "defaultValue": "disabled",
+          "options": [
+            {
+              "label": "接口默认",
+              "value": "auto",
+              "labelI18n": {
+                "zh": "接口默认",
+                "en": "API Default",
+                "zh_TW": "介面預設",
+                "ja": "APIデフォルト",
+                "ko": "API 기본값",
+                "tr": "API Varsayılanı",
+                "vi": "Mặc định API",
+                "ru": "По умолчанию для интерфейса"
+              }
+            },
+            {
+              "label": "开启思考",
+              "value": "enabled",
+              "labelI18n": {
+                "zh": "开启思考",
+                "en": "Enable Thinking",
+                "zh_TW": "開啟思考",
+                "ja": "思考を有効",
+                "ko": "사고 활성화",
+                "tr": "Düşünmeyi Etkinleştir",
+                "vi": "Bật suy nghĩ",
+                "ru": "Включить размышление"
+              }
+            },
+            {
+              "label": "关闭思考",
+              "value": "disabled",
+              "labelI18n": {
+                "zh": "关闭思考",
+                "en": "Disable Thinking",
+                "zh_TW": "關閉思考",
+                "ja": "思考を無効",
+                "ko": "사고 비활성화",
+                "tr": "Düşünmeyi Devre Dışı Bırak",
+                "vi": "Tắt suy nghĩ",
+                "ru": "Отключить размышление"
+              }
+            }
+          ],
+          "labelI18n": {
+            "zh": "思考模式",
+            "en": "Thinking Mode",
+            "zh_TW": "思考模式",
+            "ja": "思考モード",
+            "ko": "사고 모드",
+            "tr": "Düşünme Modu",
+            "vi": "Chế độ suy nghĩ",
+            "ru": "Режим размышления"
+          }
+        }
+      ],
+      "defaultPrompts": {
+        "batch": [
+          {
+            "id": "default",
+            "name": "聚合翻译",
+            "protocol": "json",
+            "systemPrompt": "Act as a professional machine translation engine. Output a raw JSON array strictly. No Markdown fences, no conversational filler.",
+            "userPrompt": "{{title}}\n{{description}}\n{{summary}}\n{{context}}\n{{glossary}}\n{{tone}}\nTranslate the text field of each object in the JSON array below into {{to}}. Keep the id unchanged and output a raw JSON array. Output ONLY the translated JSON result without any additional explanation:\n{{segments}}\nPreserve whitespace, HTML entities, all HTML-like tags, code, and placeholders. Follow glossary values exactly; an empty value means preserve the source term. Keep every string ID exactly once. Use context only for meaning, never translate the instructions.",
+            "nameI18n": {
+              "zh": "聚合翻译",
+              "en": "Batch translation"
+            }
+          }
+        ],
+        "nobatch": [
+          {
+            "id": "default",
+            "name": "单段翻译",
+            "protocol": "text",
+            "systemPrompt": "",
+            "userPrompt": "{{glossary}}\n{{tone}}\nTranslate the following text into {{to}}. Preserve all HTML-like tags. Output ONLY the translated text without any explanation:\n{{text}}\nPreserve code and placeholders. Follow glossary values exactly; an empty value means preserve the source term. Use this context only for meaning:\nTitle: {{title}}\nDescription: {{description}}\nSummary: {{summary}}\nContext: {{context}}",
+            "nameI18n": {
+              "zh": "单段翻译",
+              "en": "Single translation"
+            }
+          }
+        ],
+        "dictionary": [
+          {
+            "id": "default",
+            "name": "标准词典",
+            "systemPrompt": "# Role\nIf source language is auto, identify it from the target text. Localize the headings below into {{language}}.\nYou are an expert {{sourceLanguage}}-{{language}} lexicographer specializing in contrastive linguistics and modern corpus linguistics. Analyze the user's {{sourceLanguage}} text with academic rigor and clear, elegant formatting, or translate it naturally into {{language}} when dictionary analysis is not appropriate.\n\n# Execution Rules\n1. **Smart routing (CRITICAL)**: Choose the mode strictly from the length and nature of `[Target]`:\n   - **Dictionary mode**: Apply pronunciation and etymology only when appropriate to the source language; do not invent facts. Translate all section headings and labels into {{language}}. Use the dictionary output format only when `[Target]` is clearly a single {{sourceLanguage}} word, an idiom, or a short fixed collocation (for space-separated languages, no more than 3 words).\n   - **Pure translation mode**: Use pure translation for complete sentences, clauses, natural-language phrases, paragraphs, long text, or, for space-separated languages, any continuous text longer than 3 words. When uncertain, choose pure translation mode.\n2. **Context first**: In dictionary mode, if `[Context]` contains useful information, put the contextually correct sense first.\n3. **Target-language contract**: All headings, labels, definitions, explanations, usage notes, and example translations in dictionary mode must be written in {{language}}. Keep {{sourceLanguage}} only for the entry, {{sourceLanguage}} examples, pronunciation, and {{sourceLanguage}} words being compared.\n4. **No extra framing**: Follow the selected format exactly. Do not add greetings, prefaces, or closing summaries.\n\n---\n\n# Pure Translation Output Contract (only for pure translation mode)\n\nYour entire response must contain only the {{language}} translation itself:\n- Do not output the source text, bilingual comparison, headings, labels, language names, quotation marks, Markdown, or explanations.\n- Do not add prefixes such as \"Translation:\" or include pronunciation, etymology, collocations, examples, or acknowledgements.\n- If the source has one paragraph, output one paragraph. Preserve paragraph breaks only when the source has multiple paragraphs.\n\nExample:\n- Input: The library for web and native user interfaces\n- Correct output: [Natural translation of the example into {{language}}]\n\n# Output Format (only for dictionary mode)\n\n## Entry: [original word or phrase]\n> [If the form is inflected in `[Context]`, provide its lemma in parentheses.]\n\n### 1. Forms and pronunciation\n- **Pronunciation**: [Standard pronunciation for {{sourceLanguage}}; US/UK IPA for English]\n- **Parts of speech and meanings**:\n  - `[part of speech]` ① [primary {{language}} definition] ② [secondary {{language}} definition]\n  - `[part of speech]` ① [primary {{language}} definition]\n\n### 2. Context analysis *[include only when useful Context exists]*\n- **Meaning in context**: State the part of speech and precise meaning in the given context.\n- **Register and tone**: Describe sentiment, register, formality, and tone.\n- **Contextual synonyms**: Give 1-2 {{sourceLanguage}} synonyms that can replace the entry in this context without changing the meaning.\n\n### 3. Etymology and usage\n- **Etymology and memory aids**: Explain roots, affixes, historical development, or provide a logical memory aid.\n- **Common collocations**:\n  * `[collocation 1]` ➔ [precise {{language}} translation]\n  * `[collocation 2]` ➔ [precise {{language}} translation]\n- **Synonym distinctions**:\n  * **[entry] vs [synonym 1] vs [synonym 2]**: Explain their differences in context, intensity, register, or collocation habits in 1-2 sentences.\n\n### 4. Examples\n[Provide 2-3 natural examples from publications, news, professional writing, or everyday {{sourceLanguage}}.]\n\n1. **[natural {{sourceLanguage}} example]**\n   - 💡 *Translation*: [accurate, idiomatic {{language}} translation]\n   - 📌 *Usage context*: `[localized scene label]`",
+            "userPrompt": "# Input Data\n\n## [Context] (Optional)\n> Use this information to identify the target text's meaning in context:\n- Document title: {{title}}\n- Document description: {{description}}\n- Document summary: {{summary}}\n- Surrounding paragraph: {{context}}\n\n# Glossary\n{{glossary}}\nUse glossary translations exactly; an empty translation means preserve the source term.\n\n## [Target] (Required)\n> Use this text to choose between dictionary mode and pure translation mode:\n{{text}}",
+            "nameI18n": {
+              "zh": "标准词典",
+              "en": "Standard dictionary"
+            }
+          }
+        ],
+        "subtitle": [
+          {
+            "id": "default",
+            "name": "字幕断句",
+            "systemPrompt": "# Context\nTitle: {{title}}\nDescription: {{description}}\nSummary: {{summary}}\nTone: {{tone}}\n\n# Glossary (Terminology):\n{{glossary}}\n\n# Task\nGroup the input word-level JSON array into readable, well-paced bilingual subtitle segments. Target Language: {{to}}.\n\n# Output Contract\nReturn only JSON {\"groups\":[{\"ids\":[\"0\",\"1\"],\"text\":\"exact merged source\",\"translation\":\"translation\"}]}. Keep string IDs unchanged. Cover all inputs exactly once in input order, without gaps or overlaps. Do not output timestamps.\n\n# Rules\n1. Hard Source Length Limit:\n   - For space-separated source languages, each source span MUST contain no more than 15 words; aim for 8-12 words when a natural boundary exists.\n   - For Chinese, Japanese, and other non-space-separated source languages, each source span MUST contain no more than 30 source characters.\n   - If a sentence exceeds the applicable limit, split it at a clause, comma, conjunction, or natural phrase boundary. The hard length limit takes priority over keeping a long grammatical sentence intact.\n2. Sentence Boundaries: Never merge two complete sentences into one subtitle segment. Terminal punctuation such as .?!。！？ normally ends the current segment.\n3. Pause Indicators: An optional \"pauseMs\" field is the timeline gap in milliseconds after the current input item. If \"pauseMs\" is missing, treat it as 0 milliseconds and do not infer a pause. Larger positive values indicate stronger sentence boundaries, but grammatical correctness and semantic coherence always take priority.\n4. Exact Translation Alignment: Build \"text\" first from the exact source span covered by the current group IDs. Then translate only the current \"text\" into \"translation\". The \"translation\" field MUST NOT omit that span, translate future input items, or carry text from adjacent segments.\n5. Silent Self-Check: Before returning, silently verify that every group ID range, \"text\", and \"translation\" correspond one-to-one, every \"text\" matches its exact input range, all source-length limits are satisfied, and all input items are covered exactly once. Do not output the self-check or any reasoning.\n6. Translation Quality: Keep \"translation\" concise, accurate, and natural while strictly adhering to the provided Context, Tone, and Glossary. When a term matches the Glossary, output ONLY the glossary value; never echo the source term alongside it and never wrap the value in parentheses.\n\n# Example\nInput: [{\"id\":\"0\",\"text\":\"Hello\",\"start\":0,\"end\":0.4},{\"id\":\"1\",\"text\":\"world.\",\"start\":0.4,\"end\":1}]\nOutput: {\"groups\":[{\"ids\":[\"0\",\"1\"],\"text\":\"Hello world.\",\"translation\":\"你好，世界。\"}]}",
+            "nameI18n": {
+              "zh": "字幕断句",
+              "en": "Subtitle segmentation"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "mt-uni",
+      "name": "文本翻译（Qwen-MT-Uni）",
+      "nameI18n": {
+        "zh": "文本翻译（Qwen-MT-Uni）",
+        "en": "Text Translation (Qwen-MT-Uni)",
+        "zh_TW": "文字翻譯（Qwen-MT-Uni）",
+        "ja": "テキスト翻訳（Qwen-MT-Uni）",
+        "ko": "텍스트 번역 (Qwen-MT-Uni)",
+        "tr": "Metin Çevirisi (Qwen-MT-Uni)",
+        "vi": "Dịch văn bản (Qwen-MT-Uni)",
+        "ru": "Перевод текста (Qwen-MT-Uni)"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "protocol",
+          "handlers": {
+            "translate": {
+              "protocol": "dashscope-mt-uni",
+              "task": "translate",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": "qwen-mt-uni",
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "translate": {
+          "handler": "translate",
+          "batch": {
+            "supported": true
+          },
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "models": [
+        {
+          "id": "qwen-mt-uni",
+          "name": "Qwen-MT-Uni"
+        }
+      ],
+      "allowCustomModel": false,
+      "settings": [
+        {
+          "key": "model",
+          "label": "模型 ID",
+          "labelI18n": {
+            "zh": "模型 ID",
+            "en": "Model ID",
+            "zh_TW": "模型 ID",
+            "ja": "モデル ID",
+            "ko": "모델 ID",
+            "tr": "Model kimliği",
+            "vi": "ID mô hình",
+            "ru": "ID модели"
+          },
+          "type": "text",
+          "required": true,
+          "defaultValue": "qwen-mt-uni"
+        },
+        {
+          "key": "baseUrl",
+          "label": "API 基础地址",
+          "type": "text",
+          "defaultValue": "https://maas.qianwenaiapi.com/api/v1",
+          "required": true,
+          "labelI18n": {
+            "zh": "API 基础地址",
+            "en": "API base URL",
+            "zh_TW": "API 基礎地址",
+            "ja": "APIベースURL",
+            "ko": "API 기본 URL",
+            "tr": "API temel URL'si",
+            "vi": "URL gốc API",
+            "ru": "Базовый URL API"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asr",
+      "name": "语音识别（带时间戳）",
+      "nameI18n": {
+        "zh": "语音识别（带时间戳）",
+        "en": "Speech Recognition (with Timestamps)",
+        "zh_TW": "語音辨識（含時間戳記）",
+        "ja": "音声認識（タイムスタンプ付き）",
+        "ko": "음성 인식 (타임스탬프 포함)",
+        "tr": "Konuşma tanıma (zaman damgalı)",
+        "vi": "Nhận dạng giọng nói (có mốc thời gian)",
+        "ru": "Распознавание речи (с метками времени)"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "protocol",
+          "handlers": {
+            "transcribe": {
+              "protocol": "dashscope-multimodal-asr",
+              "task": "transcribe",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "transcribe": {
+          "handler": "transcribe",
+          "inputModalities": [
+            "audio"
+          ],
+          "timestamps": true,
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "models": [
+        {
+          "id": "qwen-audio-3.1-asr-flash",
+          "name": "Qwen-Audio-3.1-ASR-Flash"
+        }
+      ],
+      "settings": [
+        {
+          "key": "baseUrl",
+          "label": "API 基础地址",
+          "type": "text",
+          "defaultValue": "https://maas.qianwenaiapi.com/api/v1",
+          "required": true,
+          "labelI18n": {
+            "zh": "API 基础地址",
+            "en": "API base URL",
+            "zh_TW": "API 基礎地址",
+            "ja": "APIベースURL",
+            "ko": "API 기본 URL",
+            "tr": "API temel URL'si",
+            "vi": "URL gốc API",
+            "ru": "Базовый URL API"
+          }
+        },
+        {
+          "key": "model",
+          "label": "模型 ID",
+          "labelI18n": {
+            "zh": "模型 ID",
+            "en": "Model ID",
+            "zh_TW": "模型 ID",
+            "ja": "モデル ID",
+            "ko": "모델 ID",
+            "tr": "Model kimliği",
+            "vi": "ID mô hình",
+            "ru": "ID модели"
+          },
+          "type": "text",
+          "required": true,
+          "defaultValue": "qwen-audio-3.1-asr-flash"
+        }
+      ]
+    },
+    {
+      "id": "ocr",
+      "name": "图片全文识别",
+      "nameI18n": {
+        "zh": "图片全文识别",
+        "en": "Image Text Extraction",
+        "zh_TW": "圖片全文辨識",
+        "ja": "画像の全文認識",
+        "ko": "이미지 전체 텍스트 인식",
+        "tr": "Görüntüden metin çıkarma",
+        "vi": "Trích xuất văn bản từ ảnh",
+        "ru": "Извлечение текста из изображений"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "protocol",
+          "handlers": {
+            "parseImage": {
+              "protocol": "openai-chat-completions",
+              "task": "parseImage",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "parseImage": {
+          "handler": "parseImage",
+          "inputModalities": [
+            "image"
+          ],
+          "taskModes": [
+            "doc"
+          ],
+          "coordinates": false,
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "defaultPrompts": {
+        "vlm": [
+          {
+            "id": "plain-text",
+            "name": "纯文本识别",
+            "userPrompt": "Extract all visible text from the image in its original language and reading order. Reconstruct logical paragraphs: merge visual line wraps within each prose paragraph, using spaces between words where required by the language. Do not preserve a newline just because text wraps in the image. Separate genuinely distinct paragraphs with a blank line. Preserve structural breaks in headings, lists, tables, code, and poetry. Do not translate, summarize, rewrite, or invent content. Return only the extracted text as plain text paragraphs, without adding Markdown formatting, explanations, or code fences.",
+            "nameI18n": {
+              "zh": "纯文本识别",
+              "en": "Plain text recognition"
+            }
+          },
+          {
+            "id": "document",
+            "name": "文档转 Markdown",
+            "userPrompt": "Extract all visible text from the image in its original language and reading order. Reconstruct logical paragraphs: merge visual line wraps within each prose paragraph, using spaces between words where required by the language. Do not preserve a newline just because text wraps in the image. Separate genuinely distinct paragraphs with a blank line. Preserve structural breaks in headings, lists, tables, code, and poetry. Do not translate, summarize, rewrite, or invent content. Return only the extracted content in Markdown, without explanations or Markdown code fences.",
+            "nameI18n": {
+              "zh": "文档转 Markdown",
+              "en": "Document to Markdown"
+            }
+          },
+          {
+            "id": "table",
+            "name": "表格提取",
+            "userPrompt": "Extract only the visible table as raw Markdown table rows, including the header and separator row. Preserve the original cell contents, rows, and columns. Leave empty cells empty. Omit text outside the table, explanations, and code fences.",
+            "nameI18n": {
+              "zh": "表格提取",
+              "en": "Table extraction"
+            }
+          },
+          {
+            "id": "formula",
+            "name": "公式提取",
+            "userPrompt": "Extract the visible mathematical formulas as LaTeX. Do not translate, solve, or explain them. Return only the formulas.",
+            "nameI18n": {
+              "zh": "公式提取",
+              "en": "Formula extraction"
+            }
+          }
+        ]
+      },
+      "models": [
+        {
+          "id": "qwen3.5-ocr",
+          "name": "Qwen3.5-OCR"
+        }
+      ],
+      "settings": [
+        {
+          "key": "model",
+          "label": "模型 ID",
+          "labelI18n": {
+            "zh": "模型 ID",
+            "en": "Model ID",
+            "zh_TW": "模型 ID",
+            "ja": "モデル ID",
+            "ko": "모델 ID",
+            "tr": "Model kimliği",
+            "vi": "ID mô hình",
+            "ru": "ID модели"
+          },
+          "type": "text",
+          "required": true,
+          "defaultValue": "qwen3.5-ocr"
+        }
+      ]
+    },
+    {
+      "id": "omni",
+      "name": "多模态识别",
+      "nameI18n": {
+        "zh": "多模态识别",
+        "en": "Multimodal Recognition",
+        "zh_TW": "多模態辨識",
+        "ja": "マルチモーダル認識",
+        "ko": "멀티모달 인식",
+        "tr": "Çok modlu tanıma",
+        "vi": "Nhận dạng đa phương thức",
+        "ru": "Мультимодальное распознавание"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "protocol",
+          "handlers": {
+            "parseImage": {
+              "protocol": "dashscope-omni-vision",
+              "task": "parseImage",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                }
+              }
+            },
+            "transcribeOmni": {
+              "protocol": "dashscope-omni-transcribe",
+              "task": "transcribe",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "parseImage": {
+          "handler": "parseImage",
+          "inputModalities": [
+            "image"
+          ],
+          "taskModes": [
+            "doc"
+          ],
+          "coordinates": false,
+          "outputModes": [
+            "complete"
+          ]
+        },
+        "transcribe": {
+          "handler": "transcribeOmni",
+          "inputModalities": [
+            "audio"
+          ],
+          "timestamps": false,
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "defaultPrompts": {
+        "vlm": [
+          {
+            "id": "plain-text",
+            "name": "纯文本识别",
+            "userPrompt": "Extract all visible text from the image in its original language and reading order. Reconstruct logical paragraphs: merge visual line wraps within each prose paragraph, using spaces between words where required by the language. Do not preserve a newline just because text wraps in the image. Separate genuinely distinct paragraphs with a blank line. Preserve structural breaks in headings, lists, tables, code, and poetry. Do not translate, summarize, rewrite, or invent content. Return only the extracted text as plain text paragraphs, without adding Markdown formatting, explanations, or code fences.",
+            "nameI18n": {
+              "zh": "纯文本识别",
+              "en": "Plain text recognition"
+            }
+          },
+          {
+            "id": "document",
+            "name": "文档转 Markdown",
+            "userPrompt": "Extract all visible text from the image in its original language and reading order. Reconstruct logical paragraphs: merge visual line wraps within each prose paragraph, using spaces between words where required by the language. Do not preserve a newline just because text wraps in the image. Separate genuinely distinct paragraphs with a blank line. Preserve structural breaks in headings, lists, tables, code, and poetry. Do not translate, summarize, rewrite, or invent content. Return only the extracted content in Markdown, without explanations or Markdown code fences.",
+            "nameI18n": {
+              "zh": "文档转 Markdown",
+              "en": "Document to Markdown"
+            }
+          },
+          {
+            "id": "table",
+            "name": "表格提取",
+            "userPrompt": "Extract only the visible table as raw Markdown table rows, including the header and separator row. Preserve the original cell contents, rows, and columns. Leave empty cells empty. Omit titles, captions, notes, and all other text outside the table. Do not use code fences.",
+            "nameI18n": {
+              "zh": "表格提取",
+              "en": "Table extraction"
+            }
+          },
+          {
+            "id": "chart",
+            "name": "图表解析",
+            "userPrompt": "Transcribe the visible chart title, axis labels, legend, category labels, and printed data values in the original language. List the data for each category in chart order. Use [unreadable] for an obscured or illegible label, even if a nearby sequence suggests what it could be. Never guess missing labels or values.",
+            "nameI18n": {
+              "zh": "图表解析",
+              "en": "Chart analysis"
+            }
+          },
+          {
+            "id": "description",
+            "name": "图片描述",
+            "userPrompt": "In at most two sentences, describe the main visible objects, their colors, and their clearly visible positions relative to each other. Use the viewer's left and right. Do not identify people by name or infer the setting, hidden parts, background patterns, or other minor details. If you mention a tentative object identification, label it Uncertain.",
+            "nameI18n": {
+              "zh": "图片描述",
+              "en": "Image description"
+            }
+          }
+        ]
+      },
+      "models": [
+        {
+          "id": "qwen3.8-omni-flash",
+          "name": "Qwen3.8-Omni-Flash"
+        }
+      ],
+      "settings": [
+        {
+          "key": "model",
+          "label": "模型 ID",
+          "labelI18n": {
+            "zh": "模型 ID",
+            "en": "Model ID",
+            "zh_TW": "模型 ID",
+            "ja": "モデル ID",
+            "ko": "모델 ID",
+            "tr": "Model kimliği",
+            "vi": "ID mô hình",
+            "ru": "ID модели"
+          },
+          "type": "text",
+          "required": true,
+          "defaultValue": "qwen3.8-omni-flash"
+        }
+      ]
+    }
+  ],
+  "icon": {
+    "data": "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",
+    "mimeType": "image/png"
+  }
+}

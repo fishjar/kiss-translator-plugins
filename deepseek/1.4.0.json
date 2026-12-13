@@ -1,0 +1,674 @@
+{
+  "id": "deepseek",
+  "name": "DeepSeek",
+  "version": "1.4.0",
+  "apiVersion": 2,
+  "description": "DeepSeek 对话、翻译、字幕断句与 AI 词典，支持批量翻译、流式输出和思考模式。",
+  "permissions": {
+    "network": [
+      "https://api.deepseek.com"
+    ],
+    "endpointFields": [
+      "baseUrl"
+    ]
+  },
+  "sharedSettings": [
+    {
+      "key": "baseUrl",
+      "label": "API 基础地址",
+      "type": "text",
+      "defaultValue": "https://api.deepseek.com",
+      "required": true,
+      "labelI18n": {
+        "zh": "API 基础地址",
+        "en": "API base URL",
+        "zh_TW": "API 基礎地址",
+        "ja": "APIベースURL",
+        "ko": "API 기본 URL",
+        "tr": "API temel URL'si",
+        "vi": "URL gốc API",
+        "ru": "Базовый URL API"
+      }
+    },
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "type": "password",
+      "isSecret": true
+    }
+  ],
+  "services": [
+    {
+      "id": "chat-completions",
+      "name": "对话与翻译（LLM）",
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "protocol",
+          "handlers": {
+            "chat": {
+              "protocol": "openai-chat-completions",
+              "task": "chat",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "equals": "auto"
+                    },
+                    "else": {
+                      "type": {
+                        "$ref": "config.thinkingMode"
+                      }
+                    }
+                  },
+                  "reasoning_effort": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "equals": "enabled"
+                    },
+                    "then": {
+                      "$ref": "config.thinkingEffort",
+                      "omitValues": [
+                        "_default"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "translate": {
+              "protocol": "openai-chat-completions",
+              "task": "translate",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "equals": "auto"
+                    },
+                    "else": {
+                      "type": {
+                        "$ref": "config.thinkingMode"
+                      }
+                    }
+                  },
+                  "reasoning_effort": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "equals": "enabled"
+                    },
+                    "then": {
+                      "$ref": "config.thinkingEffort",
+                      "omitValues": [
+                        "_default"
+                      ]
+                    }
+                  },
+                  "temperature": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "equals": "disabled"
+                    },
+                    "then": {
+                      "$ref": "config.translationTemperature"
+                    }
+                  }
+                }
+              }
+            },
+            "dictionary": {
+              "protocol": "openai-chat-completions",
+              "task": "dictionary",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "equals": "auto"
+                    },
+                    "else": {
+                      "type": {
+                        "$ref": "config.thinkingMode"
+                      }
+                    }
+                  },
+                  "reasoning_effort": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "equals": "enabled"
+                    },
+                    "then": {
+                      "$ref": "config.thinkingEffort",
+                      "omitValues": [
+                        "_default"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "segmentSubtitle": {
+              "protocol": "openai-chat-completions",
+              "task": "segmentSubtitle",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "equals": "auto"
+                    },
+                    "else": {
+                      "type": {
+                        "$ref": "config.thinkingMode"
+                      }
+                    }
+                  },
+                  "reasoning_effort": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "equals": "enabled"
+                    },
+                    "then": {
+                      "$ref": "config.thinkingEffort",
+                      "omitValues": [
+                        "_default"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "chat": {
+          "handler": "chat",
+          "inputModalities": [
+            "text"
+          ],
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "translate": {
+          "handler": "translate",
+          "batch": {
+            "supported": true
+          },
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "dictionary": {
+          "handler": "dictionary",
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "segmentSubtitle": {
+          "handler": "segmentSubtitle",
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "settings": [
+        {
+          "key": "model",
+          "label": "DeepSeek 模型",
+          "type": "text",
+          "required": true,
+          "defaultValue": "deepseek-flash",
+          "labelI18n": {
+            "zh": "DeepSeek 模型",
+            "en": "DeepSeek model",
+            "zh_TW": "DeepSeek 模型",
+            "ja": "DeepSeekモデル",
+            "ko": "DeepSeek 모델",
+            "tr": "DeepSeek modeli",
+            "vi": "Mô hình DeepSeek",
+            "ru": "Модель DeepSeek"
+          }
+        },
+        {
+          "key": "translationTemperature",
+          "label": "翻译采样温度",
+          "type": "number",
+          "defaultValue": 0,
+          "min": 0,
+          "max": 2,
+          "visibleForCapabilities": [
+            "translate"
+          ],
+          "labelI18n": {
+            "zh": "翻译采样温度",
+            "en": "Translation temperature",
+            "zh_TW": "翻譯採樣溫度",
+            "ja": "翻訳サンプリング温度",
+            "ko": "번역 샘플링 온도",
+            "tr": "Çeviri sıcaklığı",
+            "vi": "Nhiệt độ lấy mẫu dịch",
+            "ru": "Температура перевода"
+          }
+        },
+        {
+          "key": "thinkingMode",
+          "label": "思考模式",
+          "type": "select",
+          "defaultValue": "disabled",
+          "options": [
+            {
+              "label": "接口默认",
+              "value": "auto",
+              "labelI18n": {
+                "zh": "接口默认",
+                "en": "API Default",
+                "zh_TW": "介面預設",
+                "ja": "APIデフォルト",
+                "ko": "API 기본값",
+                "tr": "API Varsayılanı",
+                "vi": "Mặc định API",
+                "ru": "По умолчанию для интерфейса"
+              }
+            },
+            {
+              "label": "开启思考",
+              "value": "enabled",
+              "labelI18n": {
+                "zh": "开启思考",
+                "en": "Enable Thinking",
+                "zh_TW": "開啟思考",
+                "ja": "思考を有効",
+                "ko": "사고 활성화",
+                "tr": "Düşünmeyi Etkinleştir",
+                "vi": "Bật suy nghĩ",
+                "ru": "Включить размышление"
+              }
+            },
+            {
+              "label": "关闭思考",
+              "value": "disabled",
+              "labelI18n": {
+                "zh": "关闭思考",
+                "en": "Disable Thinking",
+                "zh_TW": "關閉思考",
+                "ja": "思考を無効",
+                "ko": "사고 비활성화",
+                "tr": "Düşünmeyi Devre Dışı Bırak",
+                "vi": "Tắt suy nghĩ",
+                "ru": "Отключить размышление"
+              }
+            }
+          ],
+          "labelI18n": {
+            "zh": "思考模式",
+            "en": "Thinking Mode",
+            "zh_TW": "思考模式",
+            "ja": "思考モード",
+            "ko": "사고 모드",
+            "tr": "Düşünme Modu",
+            "vi": "Chế độ suy nghĩ",
+            "ru": "Режим размышления"
+          }
+        },
+        {
+          "key": "thinkingEffort",
+          "label": "思考强度",
+          "type": "select",
+          "defaultValue": "high",
+          "options": [
+            {
+              "label": "低",
+              "value": "low",
+              "labelI18n": {
+                "zh": "低",
+                "en": "Low",
+                "zh_TW": "低",
+                "ja": "低",
+                "ko": "낮음",
+                "tr": "Düşük",
+                "vi": "Thấp",
+                "ru": "Низкий"
+              }
+            },
+            {
+              "label": "高",
+              "value": "high",
+              "labelI18n": {
+                "zh": "高",
+                "en": "High",
+                "zh_TW": "高",
+                "ja": "高",
+                "ko": "높음",
+                "tr": "Yüksek",
+                "vi": "Cao",
+                "ru": "Высокий"
+              }
+            },
+            {
+              "label": "最高",
+              "value": "max",
+              "labelI18n": {
+                "zh": "最高",
+                "en": "Maximum",
+                "zh_TW": "最高",
+                "ja": "最大",
+                "ko": "최대",
+                "tr": "En yüksek",
+                "vi": "Tối đa",
+                "ru": "Максимальный"
+              }
+            },
+            {
+              "label": "接口默认",
+              "value": "_default",
+              "labelI18n": {
+                "zh": "接口默认",
+                "en": "API Default",
+                "zh_TW": "介面預設",
+                "ja": "APIデフォルト",
+                "ko": "API 기본값",
+                "tr": "API Varsayılanı",
+                "vi": "Mặc định API",
+                "ru": "По умолчанию для интерфейса"
+              }
+            }
+          ],
+          "labelI18n": {
+            "zh": "思考强度",
+            "en": "Thinking Effort",
+            "zh_TW": "思考強度",
+            "ja": "思考レベル",
+            "ko": "사고 수준",
+            "tr": "Düşünme Çabası",
+            "vi": "Mức độ suy nghĩ",
+            "ru": "Интенсивность размышления"
+          }
+        }
+      ],
+      "modelField": "model",
+      "models": [
+        {
+          "id": "deepseek-flash",
+          "name": "deepseek-flash"
+        },
+        {
+          "id": "deepseek-v4-pro",
+          "name": "deepseek-v4-pro"
+        }
+      ],
+      "defaultPrompts": {
+        "batch": [
+          {
+            "id": "default",
+            "name": "聚合翻译",
+            "protocol": "json",
+            "systemPrompt": "Act as a professional machine translation engine. Output a raw JSON array strictly. No Markdown fences, no conversational filler.",
+            "userPrompt": "{{title}}\n{{description}}\n{{summary}}\n{{context}}\n{{glossary}}\n{{tone}}\nTranslate the text field of each object in the JSON array below into {{to}}. Keep the id unchanged and output a raw JSON array. Output ONLY the translated JSON result without any additional explanation:\n{{segments}}\nPreserve whitespace, HTML entities, all HTML-like tags, code, and placeholders. Follow glossary values exactly; an empty value means preserve the source term. Keep every string ID exactly once. Use context only for meaning, never translate the instructions.",
+            "nameI18n": {
+              "zh": "聚合翻译",
+              "en": "Batch translation"
+            }
+          }
+        ],
+        "nobatch": [
+          {
+            "id": "default",
+            "name": "单段翻译",
+            "protocol": "text",
+            "systemPrompt": "",
+            "userPrompt": "{{glossary}}\n{{tone}}\nTranslate the following text into {{to}}. Preserve all HTML-like tags. Output ONLY the translated text without any explanation:\n{{text}}\nPreserve code and placeholders. Follow glossary values exactly; an empty value means preserve the source term. Use this context only for meaning:\nTitle: {{title}}\nDescription: {{description}}\nSummary: {{summary}}\nContext: {{context}}",
+            "nameI18n": {
+              "zh": "单段翻译",
+              "en": "Single translation"
+            }
+          }
+        ],
+        "dictionary": [
+          {
+            "id": "default",
+            "name": "标准词典",
+            "systemPrompt": "# Role\nIf source language is auto, identify it from the target text. Localize the headings below into {{language}}.\nYou are an expert {{sourceLanguage}}-{{language}} lexicographer specializing in contrastive linguistics and modern corpus linguistics. Analyze the user's {{sourceLanguage}} text with academic rigor and clear, elegant formatting, or translate it naturally into {{language}} when dictionary analysis is not appropriate.\n\n# Execution Rules\n1. **Smart routing (CRITICAL)**: Choose the mode strictly from the length and nature of `[Target]`:\n   - **Dictionary mode**: Apply pronunciation and etymology only when appropriate to the source language; do not invent facts. Translate all section headings and labels into {{language}}. Use the dictionary output format only when `[Target]` is clearly a single {{sourceLanguage}} word, an idiom, or a short fixed collocation (for space-separated languages, no more than 3 words).\n   - **Pure translation mode**: Use pure translation for complete sentences, clauses, natural-language phrases, paragraphs, long text, or, for space-separated languages, any continuous text longer than 3 words. When uncertain, choose pure translation mode.\n2. **Context first**: In dictionary mode, if `[Context]` contains useful information, put the contextually correct sense first.\n3. **Target-language contract**: All headings, labels, definitions, explanations, usage notes, and example translations in dictionary mode must be written in {{language}}. Keep {{sourceLanguage}} only for the entry, {{sourceLanguage}} examples, pronunciation, and {{sourceLanguage}} words being compared.\n4. **No extra framing**: Follow the selected format exactly. Do not add greetings, prefaces, or closing summaries.\n\n---\n\n# Pure Translation Output Contract (only for pure translation mode)\n\nYour entire response must contain only the {{language}} translation itself:\n- Do not output the source text, bilingual comparison, headings, labels, language names, quotation marks, Markdown, or explanations.\n- Do not add prefixes such as \"Translation:\" or include pronunciation, etymology, collocations, examples, or acknowledgements.\n- If the source has one paragraph, output one paragraph. Preserve paragraph breaks only when the source has multiple paragraphs.\n\nExample:\n- Input: The library for web and native user interfaces\n- Correct output: [Natural translation of the example into {{language}}]\n\n# Output Format (only for dictionary mode)\n\n## Entry: [original word or phrase]\n> [If the form is inflected in `[Context]`, provide its lemma in parentheses.]\n\n### 1. Forms and pronunciation\n- **Pronunciation**: [Standard pronunciation for {{sourceLanguage}}; US/UK IPA for English]\n- **Parts of speech and meanings**:\n  - `[part of speech]` ① [primary {{language}} definition] ② [secondary {{language}} definition]\n  - `[part of speech]` ① [primary {{language}} definition]\n\n### 2. Context analysis *[include only when useful Context exists]*\n- **Meaning in context**: State the part of speech and precise meaning in the given context.\n- **Register and tone**: Describe sentiment, register, formality, and tone.\n- **Contextual synonyms**: Give 1-2 {{sourceLanguage}} synonyms that can replace the entry in this context without changing the meaning.\n\n### 3. Etymology and usage\n- **Etymology and memory aids**: Explain roots, affixes, historical development, or provide a logical memory aid.\n- **Common collocations**:\n  * `[collocation 1]` ➔ [precise {{language}} translation]\n  * `[collocation 2]` ➔ [precise {{language}} translation]\n- **Synonym distinctions**:\n  * **[entry] vs [synonym 1] vs [synonym 2]**: Explain their differences in context, intensity, register, or collocation habits in 1-2 sentences.\n\n### 4. Examples\n[Provide 2-3 natural examples from publications, news, professional writing, or everyday {{sourceLanguage}}.]\n\n1. **[natural {{sourceLanguage}} example]**\n   - 💡 *Translation*: [accurate, idiomatic {{language}} translation]\n   - 📌 *Usage context*: `[localized scene label]`",
+            "userPrompt": "# Input Data\n\n## [Context] (Optional)\n> Use this information to identify the target text's meaning in context:\n- Document title: {{title}}\n- Document description: {{description}}\n- Document summary: {{summary}}\n- Surrounding paragraph: {{context}}\n\n# Glossary\n{{glossary}}\nUse glossary translations exactly; an empty translation means preserve the source term.\n\n## [Target] (Required)\n> Use this text to choose between dictionary mode and pure translation mode:\n{{text}}",
+            "nameI18n": {
+              "zh": "标准词典",
+              "en": "Standard dictionary"
+            }
+          }
+        ],
+        "subtitle": [
+          {
+            "id": "default",
+            "name": "字幕断句",
+            "systemPrompt": "# Context\nTitle: {{title}}\nDescription: {{description}}\nSummary: {{summary}}\nTone: {{tone}}\n\n# Glossary (Terminology):\n{{glossary}}\n\n# Task\nGroup the input word-level JSON array into readable, well-paced bilingual subtitle segments. Target Language: {{to}}.\n\n# Output Contract\nReturn only JSON {\"groups\":[{\"ids\":[\"0\",\"1\"],\"text\":\"exact merged source\",\"translation\":\"translation\"}]}. Keep string IDs unchanged. Cover all inputs exactly once in input order, without gaps or overlaps. Do not output timestamps.\n\n# Rules\n1. Hard Source Length Limit:\n   - For space-separated source languages, each source span MUST contain no more than 15 words; aim for 8-12 words when a natural boundary exists.\n   - For Chinese, Japanese, and other non-space-separated source languages, each source span MUST contain no more than 30 source characters.\n   - If a sentence exceeds the applicable limit, split it at a clause, comma, conjunction, or natural phrase boundary. The hard length limit takes priority over keeping a long grammatical sentence intact.\n2. Sentence Boundaries: Never merge two complete sentences into one subtitle segment. Terminal punctuation such as .?!。！？ normally ends the current segment.\n3. Pause Indicators: An optional \"pauseMs\" field is the timeline gap in milliseconds after the current input item. If \"pauseMs\" is missing, treat it as 0 milliseconds and do not infer a pause. Larger positive values indicate stronger sentence boundaries, but grammatical correctness and semantic coherence always take priority.\n4. Exact Translation Alignment: Build \"text\" first from the exact source span covered by the current group IDs. Then translate only the current \"text\" into \"translation\". The \"translation\" field MUST NOT omit that span, translate future input items, or carry text from adjacent segments.\n5. Silent Self-Check: Before returning, silently verify that every group ID range, \"text\", and \"translation\" correspond one-to-one, every \"text\" matches its exact input range, all source-length limits are satisfied, and all input items are covered exactly once. Do not output the self-check or any reasoning.\n6. Translation Quality: Keep \"translation\" concise, accurate, and natural while strictly adhering to the provided Context, Tone, and Glossary. When a term matches the Glossary, output ONLY the glossary value; never echo the source term alongside it and never wrap the value in parentheses.\n\n# Example\nInput: [{\"id\":\"0\",\"text\":\"Hello\",\"start\":0,\"end\":0.4},{\"id\":\"1\",\"text\":\"world.\",\"start\":0.4,\"end\":1}]\nOutput: {\"groups\":[{\"ids\":[\"0\",\"1\"],\"text\":\"Hello world.\",\"translation\":\"你好，世界。\"}]}",
+            "nameI18n": {
+              "zh": "字幕断句",
+              "en": "Subtitle segmentation"
+            }
+          }
+        ]
+      },
+      "nameI18n": {
+        "zh": "对话与翻译（LLM）",
+        "en": "Chat and translation",
+        "zh_TW": "對話與翻譯（LLM）",
+        "ja": "チャットと翻訳",
+        "ko": "채팅 및 번역",
+        "tr": "Sohbet ve çeviri",
+        "vi": "Trò chuyện và dịch",
+        "ru": "Чат и перевод"
+      }
+    },
+    {
+      "id": "vision",
+      "name": "图片全文识别（VLM）",
+      "nameI18n": {
+        "zh": "图片全文识别（VLM）",
+        "en": "Image Text Extraction (VLM)",
+        "zh_TW": "圖片全文辨識（VLM）",
+        "ja": "画像の全文認識（VLM）",
+        "ko": "이미지 전체 텍스트 인식 (VLM)",
+        "tr": "Görüntüden metin çıkarma (VLM)",
+        "vi": "Trích xuất văn bản từ ảnh (VLM)",
+        "ru": "Извлечение текста из изображений (VLM)"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "protocol",
+          "handlers": {
+            "parseImage": {
+              "protocol": "openai-chat-completions",
+              "task": "parseImage",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "thinking": {
+                    "type": "disabled"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "parseImage": {
+          "handler": "parseImage",
+          "inputModalities": [
+            "image"
+          ],
+          "taskModes": [
+            "doc"
+          ],
+          "coordinates": false,
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "models": [
+        {
+          "id": "deepseek-flash",
+          "name": "deepseek-flash"
+        }
+      ],
+      "settings": [
+        {
+          "key": "model",
+          "label": "DeepSeek 模型",
+          "type": "text",
+          "required": true,
+          "defaultValue": "deepseek-flash",
+          "labelI18n": {
+            "zh": "DeepSeek 模型",
+            "en": "DeepSeek model",
+            "zh_TW": "DeepSeek 模型",
+            "ja": "DeepSeekモデル",
+            "ko": "DeepSeek 모델",
+            "tr": "DeepSeek modeli",
+            "vi": "Mô hình DeepSeek",
+            "ru": "Модель DeepSeek"
+          }
+        }
+      ],
+      "defaultPrompts": {
+        "vlm": [
+          {
+            "id": "plain-text",
+            "name": "纯文本识别",
+            "userPrompt": "Extract all visible text from the image in its original language and reading order. Reconstruct logical paragraphs: merge visual line wraps within each prose paragraph, using spaces between words where required by the language. Do not preserve a newline just because text wraps in the image. Separate genuinely distinct paragraphs with a blank line. Preserve structural breaks in headings, lists, tables, code, and poetry. Do not translate, summarize, rewrite, or invent content. Return only the extracted text as plain text paragraphs, without adding Markdown formatting, explanations, or code fences.",
+            "nameI18n": {
+              "zh": "纯文本识别",
+              "en": "Plain text recognition"
+            }
+          },
+          {
+            "id": "document",
+            "name": "文档转 Markdown",
+            "userPrompt": "Extract all visible text from the image in its original language and reading order. Reconstruct logical paragraphs: merge visual line wraps within each prose paragraph, using spaces between words where required by the language. Do not preserve a newline just because text wraps in the image. Separate genuinely distinct paragraphs with a blank line. Preserve structural breaks in headings, lists, tables, code, and poetry. Do not translate, summarize, rewrite, or invent content. Return only the extracted content in Markdown, without explanations or Markdown code fences.",
+            "nameI18n": {
+              "zh": "文档转 Markdown",
+              "en": "Document to Markdown"
+            }
+          },
+          {
+            "id": "table",
+            "name": "表格提取",
+            "userPrompt": "Extract the visible tables as Markdown. Preserve cell contents, rows, and columns. Do not translate or infer missing values. Return only the extracted tables.",
+            "nameI18n": {
+              "zh": "表格提取",
+              "en": "Table extraction"
+            }
+          },
+          {
+            "id": "chart",
+            "name": "图表解析",
+            "userPrompt": "Describe the chart and transcribe its visible labels, legends, axes, and data values in the original language. Do not infer unreadable or absent values.",
+            "nameI18n": {
+              "zh": "图表解析",
+              "en": "Chart analysis"
+            }
+          },
+          {
+            "id": "description",
+            "name": "图片描述",
+            "userPrompt": "Describe this image in detail. Distinguish directly visible details from uncertain interpretations.",
+            "nameI18n": {
+              "zh": "图片描述",
+              "en": "Image description"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "nameI18n": {
+    "zh": "DeepSeek",
+    "en": "DeepSeek",
+    "zh_TW": "DeepSeek",
+    "ja": "DeepSeek",
+    "ko": "DeepSeek",
+    "tr": "DeepSeek",
+    "vi": "DeepSeek",
+    "ru": "DeepSeek"
+  },
+  "descriptionI18n": {
+    "zh": "DeepSeek 对话、翻译、字幕断句与 AI 词典，支持批量翻译、流式输出和思考模式。",
+    "en": "DeepSeek chat and translation with batch translation, streaming output, and reasoning settings.",
+    "zh_TW": "DeepSeek 對話、翻譯、字幕斷句與 AI 詞典，支援批次翻譯、串流輸出與思考模式。",
+    "ja": "DeepSeek のチャットと翻訳。一括翻訳、ストリーミング出力、推論設定に対応。",
+    "ko": "DeepSeek 채팅 및 번역. 일괄 번역, 스트리밍 출력, 추론 설정을 지원합니다.",
+    "tr": "DeepSeek sohbet ve çeviri; toplu çeviri, akış çıktısı ve akıl yürütme ayarları sunar.",
+    "vi": "Trò chuyện và dịch với DeepSeek, hỗ trợ dịch hàng loạt, xuất luồng và thiết lập suy luận.",
+    "ru": "Чат и перевод DeepSeek с пакетным переводом, потоковым выводом и настройками рассуждений."
+  },
+  "icon": {
+    "data": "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",
+    "mimeType": "image/png"
+  }
+}

@@ -1,0 +1,953 @@
+{
+  "id": "openrouter",
+  "name": "OpenRouter",
+  "version": "1.3.0",
+  "freeTier": "some-models",
+  "apiVersion": 3,
+  "description": "OpenRouter 对话、翻译、字幕断句与 AI 词典，以及 Whisper、Qwen 语音识别。 支持 Gemini、Qwen 语音合成和 Jev 决策。",
+  "nameI18n": {
+    "en": "OpenRouter"
+  },
+  "descriptionI18n": {
+    "zh": "OpenRouter 对话、翻译、字幕断句与 AI 词典，以及 Whisper、Qwen 语音识别。 支持 Gemini、Qwen 语音合成和 Jev 决策。",
+    "en": "OpenRouter chat and translation, plus audio transcription with Whisper and Qwen. Includes Gemini and Qwen speech synthesis and Jev decisions.",
+    "zh_TW": "OpenRouter 對話、翻譯、字幕斷句與 AI 詞典，以及 Whisper、Qwen 語音辨識。 支援 Gemini、Qwen 語音合成和 Jev 決策。",
+    "ja": "OpenRouter のチャットと翻訳、および Whisper と Qwen による音声文字起こし。 Gemini・Qwen 音声合成と Jev 意思決定に対応。",
+    "ko": "OpenRouter 채팅 및 번역과 Whisper, Qwen을 이용한 음성 전사. Gemini 및 Qwen 음성 합성과 Jev 의사 결정을 지원합니다.",
+    "tr": "OpenRouter sohbet ve çeviri; Whisper ve Qwen ile ses transkripsiyonu. Gemini ve Qwen ses sentezi ile Jev kararlarını destekler.",
+    "vi": "Trò chuyện và dịch qua OpenRouter, cùng chép lời âm thanh bằng Whisper và Qwen. Hỗ trợ tổng hợp giọng nói Gemini, Qwen và quyết định Jev.",
+    "ru": "Чат и перевод OpenRouter, а также транскрипция аудио с Whisper и Qwen. Поддерживает синтез речи Gemini и Qwen и решения Jev."
+  },
+  "permissions": {
+    "network": [
+      "https://openrouter.ai"
+    ],
+    "endpointFields": [
+      "baseUrl"
+    ]
+  },
+  "sharedSettings": [
+    {
+      "key": "baseUrl",
+      "label": "API 基础地址",
+      "labelI18n": {
+        "zh": "API 基础地址",
+        "en": "API base URL",
+        "zh_TW": "API 基礎地址",
+        "ja": "APIベースURL",
+        "ko": "API 기본 URL",
+        "tr": "API temel URL'si",
+        "vi": "URL gốc API",
+        "ru": "Базовый URL API"
+      },
+      "type": "text",
+      "defaultValue": "https://openrouter.ai/api/v1",
+      "required": true
+    },
+    {
+      "key": "apiKey",
+      "label": "OpenRouter API Key",
+      "type": "password",
+      "isSecret": true
+    }
+  ],
+  "services": [
+    {
+      "id": "chat-completions",
+      "name": "对话与翻译（LLM）",
+      "nameI18n": {
+        "zh": "对话与翻译（LLM）",
+        "en": "Chat and translation",
+        "zh_TW": "對話與翻譯（LLM）",
+        "ja": "チャットと翻訳",
+        "ko": "채팅 및 번역",
+        "tr": "Sohbet ve çeviri",
+        "vi": "Trò chuyện và dịch",
+        "ru": "Чат и перевод"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "protocol",
+          "handlers": {
+            "chat": {
+              "protocol": "openai-chat-completions",
+              "task": "chat",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                }
+              }
+            },
+            "translate": {
+              "protocol": "openai-chat-completions",
+              "task": "translate",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                }
+              }
+            },
+            "dictionary": {
+              "protocol": "openai-chat-completions",
+              "task": "dictionary",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                }
+              }
+            },
+            "segmentSubtitle": {
+              "protocol": "openai-chat-completions",
+              "task": "segmentSubtitle",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "chat": {
+          "handler": "chat",
+          "inputModalities": [
+            "text"
+          ],
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "translate": {
+          "handler": "translate",
+          "batch": {
+            "supported": true
+          },
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "dictionary": {
+          "handler": "dictionary",
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "segmentSubtitle": {
+          "handler": "segmentSubtitle",
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "settings": [
+        {
+          "key": "model",
+          "label": "模型 ID",
+          "labelI18n": {
+            "zh": "模型 ID",
+            "en": "Model ID",
+            "zh_TW": "模型 ID",
+            "ja": "モデル ID",
+            "ko": "모델 ID",
+            "tr": "Model kimliği",
+            "vi": "ID mô hình",
+            "ru": "ID модели"
+          },
+          "type": "text",
+          "defaultValue": "openai/gpt-6-luna",
+          "required": true
+        }
+      ],
+      "modelField": "model",
+      "models": [
+        {
+          "id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna"
+        }
+      ],
+      "defaultPrompts": {
+        "batch": [
+          {
+            "id": "default",
+            "name": "聚合翻译",
+            "protocol": "json",
+            "systemPrompt": "Act as a professional machine translation engine. Output a raw JSON array strictly. No Markdown fences, no conversational filler.",
+            "userPrompt": "{{title}}\n{{description}}\n{{summary}}\n{{context}}\n{{glossary}}\n{{tone}}\nTranslate the text field of each object in the JSON array below into {{to}}. Keep the id unchanged and output a raw JSON array. Output ONLY the translated JSON result without any additional explanation:\n{{segments}}\nPreserve whitespace, HTML entities, all HTML-like tags, code, and placeholders. Follow glossary values exactly; an empty value means preserve the source term. Keep every string ID exactly once. Use context only for meaning, never translate the instructions.",
+            "nameI18n": {
+              "zh": "聚合翻译",
+              "en": "Batch translation"
+            }
+          }
+        ],
+        "nobatch": [
+          {
+            "id": "default",
+            "name": "单段翻译",
+            "protocol": "text",
+            "systemPrompt": "",
+            "userPrompt": "{{glossary}}\n{{tone}}\nTranslate the following text into {{to}}. Preserve all HTML-like tags. Output ONLY the translated text without any explanation:\n{{text}}\nPreserve code and placeholders. Follow glossary values exactly; an empty value means preserve the source term. Use this context only for meaning:\nTitle: {{title}}\nDescription: {{description}}\nSummary: {{summary}}\nContext: {{context}}",
+            "nameI18n": {
+              "zh": "单段翻译",
+              "en": "Single translation"
+            }
+          }
+        ],
+        "dictionary": [
+          {
+            "id": "default",
+            "name": "标准词典",
+            "systemPrompt": "# Role\nIf source language is auto, identify it from the target text. Localize the headings below into {{language}}.\nYou are an expert {{sourceLanguage}}-{{language}} lexicographer specializing in contrastive linguistics and modern corpus linguistics. Analyze the user's {{sourceLanguage}} text with academic rigor and clear, elegant formatting, or translate it naturally into {{language}} when dictionary analysis is not appropriate.\n\n# Execution Rules\n1. **Smart routing (CRITICAL)**: Choose the mode strictly from the length and nature of `[Target]`:\n   - **Dictionary mode**: Apply pronunciation and etymology only when appropriate to the source language; do not invent facts. Translate all section headings and labels into {{language}}. Use the dictionary output format only when `[Target]` is clearly a single {{sourceLanguage}} word, an idiom, or a short fixed collocation (for space-separated languages, no more than 3 words).\n   - **Pure translation mode**: Use pure translation for complete sentences, clauses, natural-language phrases, paragraphs, long text, or, for space-separated languages, any continuous text longer than 3 words. When uncertain, choose pure translation mode.\n2. **Context first**: In dictionary mode, if `[Context]` contains useful information, put the contextually correct sense first.\n3. **Target-language contract**: All headings, labels, definitions, explanations, usage notes, and example translations in dictionary mode must be written in {{language}}. Keep {{sourceLanguage}} only for the entry, {{sourceLanguage}} examples, pronunciation, and {{sourceLanguage}} words being compared.\n4. **No extra framing**: Follow the selected format exactly. Do not add greetings, prefaces, or closing summaries.\n\n---\n\n# Pure Translation Output Contract (only for pure translation mode)\n\nYour entire response must contain only the {{language}} translation itself:\n- Do not output the source text, bilingual comparison, headings, labels, language names, quotation marks, Markdown, or explanations.\n- Do not add prefixes such as \"Translation:\" or include pronunciation, etymology, collocations, examples, or acknowledgements.\n- If the source has one paragraph, output one paragraph. Preserve paragraph breaks only when the source has multiple paragraphs.\n\nExample:\n- Input: The library for web and native user interfaces\n- Correct output: [Natural translation of the example into {{language}}]\n\n# Output Format (only for dictionary mode)\n\n## Entry: [original word or phrase]\n> [If the form is inflected in `[Context]`, provide its lemma in parentheses.]\n\n### 1. Forms and pronunciation\n- **Pronunciation**: [Standard pronunciation for {{sourceLanguage}}; US/UK IPA for English]\n- **Parts of speech and meanings**:\n  - `[part of speech]` ① [primary {{language}} definition] ② [secondary {{language}} definition]\n  - `[part of speech]` ① [primary {{language}} definition]\n\n### 2. Context analysis *[include only when useful Context exists]*\n- **Meaning in context**: State the part of speech and precise meaning in the given context.\n- **Register and tone**: Describe sentiment, register, formality, and tone.\n- **Contextual synonyms**: Give 1-2 {{sourceLanguage}} synonyms that can replace the entry in this context without changing the meaning.\n\n### 3. Etymology and usage\n- **Etymology and memory aids**: Explain roots, affixes, historical development, or provide a logical memory aid.\n- **Common collocations**:\n  * `[collocation 1]` ➔ [precise {{language}} translation]\n  * `[collocation 2]` ➔ [precise {{language}} translation]\n- **Synonym distinctions**:\n  * **[entry] vs [synonym 1] vs [synonym 2]**: Explain their differences in context, intensity, register, or collocation habits in 1-2 sentences.\n\n### 4. Examples\n[Provide 2-3 natural examples from publications, news, professional writing, or everyday {{sourceLanguage}}.]\n\n1. **[natural {{sourceLanguage}} example]**\n   - 💡 *Translation*: [accurate, idiomatic {{language}} translation]\n   - 📌 *Usage context*: `[localized scene label]`",
+            "userPrompt": "# Input Data\n\n## [Context] (Optional)\n> Use this information to identify the target text's meaning in context:\n- Document title: {{title}}\n- Document description: {{description}}\n- Document summary: {{summary}}\n- Surrounding paragraph: {{context}}\n\n# Glossary\n{{glossary}}\nUse glossary translations exactly; an empty translation means preserve the source term.\n\n## [Target] (Required)\n> Use this text to choose between dictionary mode and pure translation mode:\n{{text}}",
+            "nameI18n": {
+              "zh": "标准词典",
+              "en": "Standard dictionary"
+            }
+          }
+        ],
+        "subtitle": [
+          {
+            "id": "default",
+            "name": "字幕断句",
+            "systemPrompt": "# Context\nTitle: {{title}}\nDescription: {{description}}\nSummary: {{summary}}\nTone: {{tone}}\n\n# Glossary (Terminology):\n{{glossary}}\n\n# Task\nGroup the input word-level JSON array into readable, well-paced bilingual subtitle segments. Target Language: {{to}}.\n\n# Output Contract\nReturn only JSON {\"groups\":[{\"ids\":[\"0\",\"1\"],\"text\":\"exact merged source\",\"translation\":\"translation\"}]}. Keep string IDs unchanged. Cover all inputs exactly once in input order, without gaps or overlaps. Do not output timestamps.\n\n# Rules\n1. Hard Source Length Limit:\n   - For space-separated source languages, each source span MUST contain no more than 15 words; aim for 8-12 words when a natural boundary exists.\n   - For Chinese, Japanese, and other non-space-separated source languages, each source span MUST contain no more than 30 source characters.\n   - If a sentence exceeds the applicable limit, split it at a clause, comma, conjunction, or natural phrase boundary. The hard length limit takes priority over keeping a long grammatical sentence intact.\n2. Sentence Boundaries: Never merge two complete sentences into one subtitle segment. Terminal punctuation such as .?!。！？ normally ends the current segment.\n3. Pause Indicators: An optional \"pauseMs\" field is the timeline gap in milliseconds after the current input item. If \"pauseMs\" is missing, treat it as 0 milliseconds and do not infer a pause. Larger positive values indicate stronger sentence boundaries, but grammatical correctness and semantic coherence always take priority.\n4. Exact Translation Alignment: Build \"text\" first from the exact source span covered by the current group IDs. Then translate only the current \"text\" into \"translation\". The \"translation\" field MUST NOT omit that span, translate future input items, or carry text from adjacent segments.\n5. Silent Self-Check: Before returning, silently verify that every group ID range, \"text\", and \"translation\" correspond one-to-one, every \"text\" matches its exact input range, all source-length limits are satisfied, and all input items are covered exactly once. Do not output the self-check or any reasoning.\n6. Translation Quality: Keep \"translation\" concise, accurate, and natural while strictly adhering to the provided Context, Tone, and Glossary. When a term matches the Glossary, output ONLY the glossary value; never echo the source term alongside it and never wrap the value in parentheses.\n\n# Example\nInput: [{\"id\":\"0\",\"text\":\"Hello\",\"start\":0,\"end\":0.4},{\"id\":\"1\",\"text\":\"world.\",\"start\":0.4,\"end\":1}]\nOutput: {\"groups\":[{\"ids\":[\"0\",\"1\"],\"text\":\"Hello world.\",\"translation\":\"你好，世界。\"}]}",
+            "nameI18n": {
+              "zh": "字幕断句",
+              "en": "Subtitle segmentation"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "transcriptions",
+      "name": "语音识别（ASR）",
+      "nameI18n": {
+        "zh": "语音识别（ASR）",
+        "en": "Audio transcription",
+        "zh_TW": "語音辨識（ASR）",
+        "ja": "音声文字起こし",
+        "ko": "음성 전사",
+        "tr": "Ses transkripsiyonu",
+        "vi": "Chép lời âm thanh",
+        "ru": "Транскрипция аудио"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "protocol",
+          "handlers": {
+            "transcribe": {
+              "protocol": "openai-audio-transcriptions-json",
+              "task": "transcribe",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "transcribe": {
+          "handler": "transcribe",
+          "timestamps": true,
+          "inputModalities": [
+            "audio"
+          ],
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "settings": [
+        {
+          "key": "model",
+          "label": "模型 ID",
+          "labelI18n": {
+            "zh": "模型 ID",
+            "en": "Model ID",
+            "zh_TW": "模型 ID",
+            "ja": "モデル ID",
+            "ko": "모델 ID",
+            "tr": "Model kimliği",
+            "vi": "ID mô hình",
+            "ru": "ID модели"
+          },
+          "type": "text",
+          "defaultValue": "openai/whisper-large-v3-turbo",
+          "required": true
+        }
+      ],
+      "modelField": "model",
+      "models": [
+        {
+          "id": "openai/whisper-large-v3-turbo",
+          "name": "Whisper Large V3 Turbo"
+        },
+        {
+          "id": "qwen/qwen3-asr-0.6b",
+          "name": "Qwen3 ASR 0.6B"
+        }
+      ]
+    },
+    {
+      "id": "speech-gemini",
+      "name": "语音合成（Gemini）",
+      "nameI18n": {
+        "zh": "语音合成（Gemini）",
+        "en": "Speech synthesis (Gemini)",
+        "zh_TW": "語音合成（Gemini）",
+        "ja": "音声合成（Gemini）",
+        "ko": "음성 합성 (Gemini)",
+        "tr": "Ses sentezi (Gemini)",
+        "vi": "Tổng hợp giọng nói (Gemini)",
+        "ru": "Синтез речи (Gemini)"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "http",
+          "handlers": {
+            "synthesizeSpeech": {
+              "request": {
+                "url": {
+                  "$url": {
+                    "base": "config.baseUrl",
+                    "path": "audio/speech"
+                  }
+                },
+                "method": "POST",
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "bodyType": "json",
+                "body": {
+                  "model": {
+                    "$ref": "config.model"
+                  },
+                  "voice": {
+                    "$ref": "input.voice",
+                    "fallbackRef": "config.voice"
+                  },
+                  "input": {
+                    "$ref": "input.text"
+                  },
+                  "response_format": "pcm"
+                },
+                "responseType": "asset",
+                "responseAudio": {
+                  "encoding": "pcm_s16le",
+                  "sampleRate": 24000,
+                  "channels": 1
+                }
+              },
+              "response": {
+                "kind": "asset"
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "synthesizeSpeech": {
+          "handler": "synthesizeSpeech",
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "settings": [
+        {
+          "key": "model",
+          "label": "模型 ID",
+          "labelI18n": {
+            "zh": "模型 ID",
+            "en": "Model ID",
+            "zh_TW": "模型 ID",
+            "ja": "モデル ID",
+            "ko": "모델 ID",
+            "tr": "Model kimliği",
+            "vi": "ID mô hình",
+            "ru": "ID модели"
+          },
+          "type": "text",
+          "defaultValue": "google/gemini-3.8-flash-tts",
+          "required": true
+        },
+        {
+          "key": "voice",
+          "label": "音色",
+          "labelI18n": {
+            "zh": "音色",
+            "en": "Voice",
+            "zh_TW": "音色",
+            "ja": "音声",
+            "ko": "음성",
+            "tr": "Ses",
+            "vi": "Giọng nói",
+            "ru": "Голос"
+          },
+          "type": "select",
+          "defaultValue": "Zephyr",
+          "required": true,
+          "options": [
+            {
+              "value": "Zephyr",
+              "label": "Zephyr"
+            },
+            {
+              "value": "Puck",
+              "label": "Puck"
+            },
+            {
+              "value": "Charon",
+              "label": "Charon"
+            },
+            {
+              "value": "Kore",
+              "label": "Kore"
+            },
+            {
+              "value": "Fenrir",
+              "label": "Fenrir"
+            },
+            {
+              "value": "Leda",
+              "label": "Leda"
+            },
+            {
+              "value": "Orus",
+              "label": "Orus"
+            },
+            {
+              "value": "Aoede",
+              "label": "Aoede"
+            },
+            {
+              "value": "Callirrhoe",
+              "label": "Callirrhoe"
+            },
+            {
+              "value": "Autonoe",
+              "label": "Autonoe"
+            },
+            {
+              "value": "Enceladus",
+              "label": "Enceladus"
+            },
+            {
+              "value": "Iapetus",
+              "label": "Iapetus"
+            },
+            {
+              "value": "Umbriel",
+              "label": "Umbriel"
+            },
+            {
+              "value": "Algieba",
+              "label": "Algieba"
+            },
+            {
+              "value": "Despina",
+              "label": "Despina"
+            },
+            {
+              "value": "Erinome",
+              "label": "Erinome"
+            },
+            {
+              "value": "Algenib",
+              "label": "Algenib"
+            },
+            {
+              "value": "Rasalgethi",
+              "label": "Rasalgethi"
+            },
+            {
+              "value": "Laomedeia",
+              "label": "Laomedeia"
+            },
+            {
+              "value": "Achernar",
+              "label": "Achernar"
+            },
+            {
+              "value": "Alnilam",
+              "label": "Alnilam"
+            },
+            {
+              "value": "Schedar",
+              "label": "Schedar"
+            },
+            {
+              "value": "Gacrux",
+              "label": "Gacrux"
+            },
+            {
+              "value": "Pulcherrima",
+              "label": "Pulcherrima"
+            },
+            {
+              "value": "Achird",
+              "label": "Achird"
+            },
+            {
+              "value": "Zubenelgenubi",
+              "label": "Zubenelgenubi"
+            },
+            {
+              "value": "Vindemiatrix",
+              "label": "Vindemiatrix"
+            },
+            {
+              "value": "Sadachbia",
+              "label": "Sadachbia"
+            },
+            {
+              "value": "Sadaltager",
+              "label": "Sadaltager"
+            },
+            {
+              "value": "Sulafat",
+              "label": "Sulafat"
+            }
+          ]
+        }
+      ],
+      "modelField": "model",
+      "models": [
+        {
+          "id": "google/gemini-3.8-flash-tts",
+          "name": "Gemini 3.8 Flash TTS"
+        },
+        {
+          "id": "google/gemini-3.8-flash-lite-tts",
+          "name": "Gemini 3.8 Flash Lite TTS"
+        }
+      ]
+    },
+    {
+      "id": "speech-qwen-plus",
+      "name": "语音合成（Qwen Plus）",
+      "nameI18n": {
+        "zh": "语音合成（Qwen Plus）",
+        "en": "Speech synthesis (Qwen Plus)",
+        "zh_TW": "語音合成（Qwen Plus）",
+        "ja": "音声合成（Qwen Plus）",
+        "ko": "음성 합성 (Qwen Plus)",
+        "tr": "Ses sentezi (Qwen Plus)",
+        "vi": "Tổng hợp giọng nói (Qwen Plus)",
+        "ru": "Синтез речи (Qwen Plus)"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "http",
+          "handlers": {
+            "synthesizeSpeech": {
+              "request": {
+                "url": {
+                  "$url": {
+                    "base": "config.baseUrl",
+                    "path": "audio/speech"
+                  }
+                },
+                "method": "POST",
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "bodyType": "json",
+                "body": {
+                  "model": {
+                    "$ref": "config.model"
+                  },
+                  "voice": {
+                    "$ref": "input.voice",
+                    "fallbackRef": "config.voice"
+                  },
+                  "input": {
+                    "$ref": "input.text"
+                  },
+                  "response_format": "mp3"
+                },
+                "responseType": "asset"
+              },
+              "response": {
+                "kind": "asset"
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "synthesizeSpeech": {
+          "handler": "synthesizeSpeech",
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "settings": [
+        {
+          "key": "model",
+          "label": "模型 ID",
+          "labelI18n": {
+            "zh": "模型 ID",
+            "en": "Model ID",
+            "zh_TW": "模型 ID",
+            "ja": "モデル ID",
+            "ko": "모델 ID",
+            "tr": "Model kimliği",
+            "vi": "ID mô hình",
+            "ru": "ID модели"
+          },
+          "type": "text",
+          "defaultValue": "qwen/qwen-audio-3.0-tts-plus",
+          "required": true
+        },
+        {
+          "key": "voice",
+          "label": "音色",
+          "labelI18n": {
+            "zh": "音色",
+            "en": "Voice",
+            "zh_TW": "音色",
+            "ja": "音声",
+            "ko": "음성",
+            "tr": "Ses",
+            "vi": "Giọng nói",
+            "ru": "Голос"
+          },
+          "type": "select",
+          "defaultValue": "longanlingxin",
+          "required": true,
+          "options": [
+            {
+              "value": "longanlingxin",
+              "label": "longanlingxin"
+            },
+            {
+              "value": "longanlufeng",
+              "label": "longanlufeng"
+            }
+          ]
+        }
+      ],
+      "modelField": "model",
+      "models": [
+        {
+          "id": "qwen/qwen-audio-3.0-tts-plus",
+          "name": "Qwen Audio 3.0 TTS Plus"
+        }
+      ]
+    },
+    {
+      "id": "speech-qwen-flash",
+      "name": "语音合成（Qwen Flash）",
+      "nameI18n": {
+        "zh": "语音合成（Qwen Flash）",
+        "en": "Speech synthesis (Qwen Flash)",
+        "zh_TW": "語音合成（Qwen Flash）",
+        "ja": "音声合成（Qwen Flash）",
+        "ko": "음성 합성 (Qwen Flash)",
+        "tr": "Ses sentezi (Qwen Flash)",
+        "vi": "Tổng hợp giọng nói (Qwen Flash)",
+        "ru": "Синтез речи (Qwen Flash)"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "http",
+          "handlers": {
+            "synthesizeSpeech": {
+              "request": {
+                "url": {
+                  "$url": {
+                    "base": "config.baseUrl",
+                    "path": "audio/speech"
+                  }
+                },
+                "method": "POST",
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "bodyType": "json",
+                "body": {
+                  "model": {
+                    "$ref": "config.model"
+                  },
+                  "voice": {
+                    "$ref": "input.voice",
+                    "fallbackRef": "config.voice"
+                  },
+                  "input": {
+                    "$ref": "input.text"
+                  },
+                  "response_format": "mp3"
+                },
+                "responseType": "asset"
+              },
+              "response": {
+                "kind": "asset"
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "synthesizeSpeech": {
+          "handler": "synthesizeSpeech",
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "settings": [
+        {
+          "key": "model",
+          "label": "模型 ID",
+          "labelI18n": {
+            "zh": "模型 ID",
+            "en": "Model ID",
+            "zh_TW": "模型 ID",
+            "ja": "モデル ID",
+            "ko": "모델 ID",
+            "tr": "Model kimliği",
+            "vi": "ID mô hình",
+            "ru": "ID модели"
+          },
+          "type": "text",
+          "defaultValue": "qwen/qwen-audio-3.0-tts-flash",
+          "required": true
+        },
+        {
+          "key": "voice",
+          "label": "音色",
+          "labelI18n": {
+            "zh": "音色",
+            "en": "Voice",
+            "zh_TW": "音色",
+            "ja": "音声",
+            "ko": "음성",
+            "tr": "Ses",
+            "vi": "Giọng nói",
+            "ru": "Голос"
+          },
+          "type": "select",
+          "defaultValue": "loongjohn",
+          "required": true,
+          "options": [
+            {
+              "value": "loongjohn",
+              "label": "loongjohn"
+            },
+            {
+              "value": "longanhuan_v3.6",
+              "label": "longanhuan_v3.6"
+            }
+          ]
+        }
+      ],
+      "modelField": "model",
+      "models": [
+        {
+          "id": "qwen/qwen-audio-3.0-tts-flash",
+          "name": "Qwen Audio 3.0 TTS Flash"
+        }
+      ]
+    },
+    {
+      "id": "decisions",
+      "name": "决策服务（Jev）",
+      "nameI18n": {
+        "zh": "决策服务（Jev）",
+        "en": "Decisions (Jev)",
+        "zh_TW": "決策服務（Jev）",
+        "ja": "意思決定（Jev）",
+        "ko": "의사 결정 (Jev)",
+        "tr": "Kararlar (Jev)",
+        "vi": "Quyết định (Jev)",
+        "ru": "Решения (Jev)"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "http",
+          "handlers": {
+            "evaluate": {
+              "request": {
+                "url": {
+                  "$url": {
+                    "base": "config.baseUrl",
+                    "path": "decisions"
+                  }
+                },
+                "method": "POST",
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "bodyType": "json",
+                "body": {
+                  "model": {
+                    "$ref": "config.model"
+                  },
+                  "state": {
+                    "$ref": "input.state"
+                  },
+                  "questions": {
+                    "$ref": "input.questions"
+                  }
+                },
+                "responseType": "text"
+              },
+              "response": {
+                "kind": "json",
+                "errorPath": "error.message",
+                "map": {
+                  "model": {
+                    "$ref": "response.model"
+                  },
+                  "answers": {
+                    "$ref": "response.answers"
+                  },
+                  "usage": {
+                    "$ref": "response.usage"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "evaluate": {
+          "handler": "evaluate",
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "settings": [
+        {
+          "key": "baseUrl",
+          "label": "API 基础地址",
+          "labelI18n": {
+            "zh": "API 基础地址",
+            "en": "API base URL",
+            "zh_TW": "API 基礎地址",
+            "ja": "APIベースURL",
+            "ko": "API 기본 URL",
+            "tr": "API temel URL'si",
+            "vi": "URL gốc API",
+            "ru": "Базовый URL API"
+          },
+          "type": "text",
+          "defaultValue": "https://openrouter.ai/api/alpha",
+          "required": true
+        },
+        {
+          "key": "model",
+          "label": "模型 ID",
+          "labelI18n": {
+            "zh": "模型 ID",
+            "en": "Model ID",
+            "zh_TW": "模型 ID",
+            "ja": "モデル ID",
+            "ko": "모델 ID",
+            "tr": "Model kimliği",
+            "vi": "ID mô hình",
+            "ru": "ID модели"
+          },
+          "type": "text",
+          "defaultValue": "typesafe/jev-1.14",
+          "required": true
+        }
+      ],
+      "modelField": "model",
+      "models": [
+        {
+          "id": "typesafe/jev-1.14",
+          "name": "Jev 1.14"
+        }
+      ]
+    }
+  ],
+  "icon": {
+    "data": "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",
+    "mimeType": "image/png"
+  }
+}

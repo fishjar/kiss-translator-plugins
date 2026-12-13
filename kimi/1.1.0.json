@@ -1,0 +1,1518 @@
+{
+  "id": "kimi",
+  "name": "Kimi",
+  "version": "1.1.0",
+  "apiVersion": 3,
+  "description": "Kimi 对话、翻译、字幕断句与 AI 词典，支持 Kimi Code 会员接口和开放平台，提供批量翻译、流式输出和思考模式。",
+  "permissions": {
+    "network": [
+      "https://api.kimi.com",
+      "https://api.moonshot.cn"
+    ],
+    "endpointFields": [
+      "baseUrl"
+    ]
+  },
+  "sharedSettings": [
+    {
+      "key": "baseUrl",
+      "label": "API 基础地址",
+      "type": "text",
+      "required": true,
+      "labelI18n": {
+        "zh": "API 基础地址",
+        "en": "API base URL",
+        "zh_TW": "API 基礎地址",
+        "ja": "APIベースURL",
+        "ko": "API 기본 URL",
+        "tr": "API temel URL'si",
+        "vi": "URL gốc API",
+        "ru": "Базовый URL API"
+      }
+    },
+    {
+      "key": "apiKey",
+      "label": "API Key",
+      "type": "password",
+      "isSecret": true
+    },
+    {
+      "key": "model",
+      "label": "Kimi 模型",
+      "type": "text",
+      "required": true,
+      "labelI18n": {
+        "zh": "Kimi 模型",
+        "en": "Kimi model",
+        "zh_TW": "Kimi 模型",
+        "ja": "Kimiモデル",
+        "ko": "Kimi 모델",
+        "tr": "Kimi modeli",
+        "vi": "Mô hình Kimi",
+        "ru": "Модель Kimi"
+      }
+    },
+    {
+      "key": "thinkingMode",
+      "label": "思考模式",
+      "type": "select",
+      "defaultValue": "disabled",
+      "options": [
+        {
+          "label": "接口默认",
+          "value": "auto",
+          "labelI18n": {
+            "zh": "接口默认",
+            "en": "API Default",
+            "zh_TW": "介面預設",
+            "ja": "APIデフォルト",
+            "ko": "API 기본값",
+            "tr": "API Varsayılanı",
+            "vi": "Mặc định API",
+            "ru": "По умолчанию для интерфейса"
+          }
+        },
+        {
+          "label": "开启思考",
+          "value": "enabled",
+          "labelI18n": {
+            "zh": "开启思考",
+            "en": "Enable Thinking",
+            "zh_TW": "開啟思考",
+            "ja": "思考を有効",
+            "ko": "사고 활성화",
+            "tr": "Düşünmeyi Etkinleştir",
+            "vi": "Bật suy nghĩ",
+            "ru": "Включить размышление"
+          }
+        },
+        {
+          "label": "关闭思考",
+          "value": "disabled",
+          "labelI18n": {
+            "zh": "关闭思考",
+            "en": "Disable Thinking",
+            "zh_TW": "關閉思考",
+            "ja": "思考を無効",
+            "ko": "사고 비활성화",
+            "tr": "Düşünmeyi Devre Dışı Bırak",
+            "vi": "Tắt suy nghĩ",
+            "ru": "Отключить размышление"
+          }
+        }
+      ],
+      "labelI18n": {
+        "zh": "思考模式",
+        "en": "Thinking Mode",
+        "zh_TW": "思考模式",
+        "ja": "思考モード",
+        "ko": "사고 모드",
+        "tr": "Düşünme Modu",
+        "vi": "Chế độ suy nghĩ",
+        "ru": "Режим размышления"
+      }
+    },
+    {
+      "key": "thinkingEffort",
+      "label": "思考强度",
+      "type": "select",
+      "defaultValue": "_default",
+      "options": [
+        {
+          "label": "低",
+          "value": "low",
+          "labelI18n": {
+            "zh": "低",
+            "en": "Low",
+            "zh_TW": "低",
+            "ja": "低",
+            "ko": "낮음",
+            "tr": "Düşük",
+            "vi": "Thấp",
+            "ru": "Низкий"
+          }
+        },
+        {
+          "label": "高",
+          "value": "high",
+          "labelI18n": {
+            "zh": "高",
+            "en": "High",
+            "zh_TW": "高",
+            "ja": "高",
+            "ko": "높음",
+            "tr": "Yüksek",
+            "vi": "Cao",
+            "ru": "Высокий"
+          }
+        },
+        {
+          "label": "最高",
+          "value": "max",
+          "labelI18n": {
+            "zh": "最高",
+            "en": "Maximum",
+            "zh_TW": "最高",
+            "ja": "最大",
+            "ko": "최대",
+            "tr": "En yüksek",
+            "vi": "Tối đa",
+            "ru": "Максимальный"
+          }
+        },
+        {
+          "label": "接口默认",
+          "value": "_default",
+          "labelI18n": {
+            "zh": "接口默认",
+            "en": "API Default",
+            "zh_TW": "介面預設",
+            "ja": "APIデフォルト",
+            "ko": "API 기본값",
+            "tr": "API Varsayılanı",
+            "vi": "Mặc định API",
+            "ru": "По умолчанию для интерфейса"
+          }
+        }
+      ],
+      "labelI18n": {
+        "zh": "思考强度",
+        "en": "Thinking Effort",
+        "zh_TW": "思考強度",
+        "ja": "思考レベル",
+        "ko": "사고 수준",
+        "tr": "Düşünme Çabası",
+        "vi": "Mức độ suy nghĩ",
+        "ru": "Интенсивность размышления"
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "kimi-code",
+      "name": "对话与翻译（Kimi Code）",
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "protocol",
+          "handlers": {
+            "chat": {
+              "protocol": "openai-chat-completions",
+              "task": "chat",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "max_completion_tokens": {
+                    "$if": {
+                      "$ref": "config.model",
+                      "startsWith": [
+                        "kimi-",
+                        "k3"
+                      ],
+                      "caseInsensitive": true
+                    },
+                    "then": 16384
+                  },
+                  "thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "type": "enabled"
+                      },
+                      "else": {
+                        "$if": {
+                          "$ref": "config.model",
+                          "in": [
+                            "kimi-for-coding",
+                            "k3",
+                            "k3-256k",
+                            "kimi-k2.6",
+                            "kimi-for-coding-highspeed"
+                          ],
+                          "caseInsensitive": true
+                        },
+                        "then": {
+                          "type": {
+                            "$ref": "config.thinkingMode"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "reasoning_effort": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "kimi-k3",
+                          "kimi-k3.1-pro",
+                          "kimi-k3.1-pro-highspeed",
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed",
+                          "kimi-for-coding",
+                          "k3",
+                          "k3-256k"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "$if": {
+                          "$ref": "config.thinkingMode",
+                          "equals": "enabled"
+                        },
+                        "then": {
+                          "$ref": "config.thinkingEffort",
+                          "omitIfEmpty": true,
+                          "omitValues": [
+                            "_default"
+                          ]
+                        },
+                        "else": {
+                          "$if": {
+                            "$ref": "config.model",
+                            "in": [
+                              "kimi-k3",
+                              "kimi-k3.1-pro",
+                              "kimi-k3.1-pro-highspeed",
+                              "k3.1-pro",
+                              "k3.1-pro-highspeed"
+                            ],
+                            "caseInsensitive": true
+                          },
+                          "then": "low"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "translate": {
+              "protocol": "openai-chat-completions",
+              "task": "translate",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "max_completion_tokens": {
+                    "$if": {
+                      "$ref": "config.model",
+                      "startsWith": [
+                        "kimi-",
+                        "k3"
+                      ],
+                      "caseInsensitive": true
+                    },
+                    "then": 16384
+                  },
+                  "thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "type": "enabled"
+                      },
+                      "else": {
+                        "$if": {
+                          "$ref": "config.model",
+                          "in": [
+                            "kimi-for-coding",
+                            "k3",
+                            "k3-256k",
+                            "kimi-k2.6",
+                            "kimi-for-coding-highspeed"
+                          ],
+                          "caseInsensitive": true
+                        },
+                        "then": {
+                          "type": {
+                            "$ref": "config.thinkingMode"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "reasoning_effort": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "kimi-k3",
+                          "kimi-k3.1-pro",
+                          "kimi-k3.1-pro-highspeed",
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed",
+                          "kimi-for-coding",
+                          "k3",
+                          "k3-256k"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "$if": {
+                          "$ref": "config.thinkingMode",
+                          "equals": "enabled"
+                        },
+                        "then": {
+                          "$ref": "config.thinkingEffort",
+                          "omitIfEmpty": true,
+                          "omitValues": [
+                            "_default"
+                          ]
+                        },
+                        "else": {
+                          "$if": {
+                            "$ref": "config.model",
+                            "in": [
+                              "kimi-k3",
+                              "kimi-k3.1-pro",
+                              "kimi-k3.1-pro-highspeed",
+                              "k3.1-pro",
+                              "k3.1-pro-highspeed"
+                            ],
+                            "caseInsensitive": true
+                          },
+                          "then": "low"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dictionary": {
+              "protocol": "openai-chat-completions",
+              "task": "dictionary",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "max_completion_tokens": {
+                    "$if": {
+                      "$ref": "config.model",
+                      "startsWith": [
+                        "kimi-",
+                        "k3"
+                      ],
+                      "caseInsensitive": true
+                    },
+                    "then": 16384
+                  },
+                  "thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "type": "enabled"
+                      },
+                      "else": {
+                        "$if": {
+                          "$ref": "config.model",
+                          "in": [
+                            "kimi-for-coding",
+                            "k3",
+                            "k3-256k",
+                            "kimi-k2.6",
+                            "kimi-for-coding-highspeed"
+                          ],
+                          "caseInsensitive": true
+                        },
+                        "then": {
+                          "type": {
+                            "$ref": "config.thinkingMode"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "reasoning_effort": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "kimi-k3",
+                          "kimi-k3.1-pro",
+                          "kimi-k3.1-pro-highspeed",
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed",
+                          "kimi-for-coding",
+                          "k3",
+                          "k3-256k"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "$if": {
+                          "$ref": "config.thinkingMode",
+                          "equals": "enabled"
+                        },
+                        "then": {
+                          "$ref": "config.thinkingEffort",
+                          "omitIfEmpty": true,
+                          "omitValues": [
+                            "_default"
+                          ]
+                        },
+                        "else": {
+                          "$if": {
+                            "$ref": "config.model",
+                            "in": [
+                              "kimi-k3",
+                              "kimi-k3.1-pro",
+                              "kimi-k3.1-pro-highspeed",
+                              "k3.1-pro",
+                              "k3.1-pro-highspeed"
+                            ],
+                            "caseInsensitive": true
+                          },
+                          "then": "low"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "segmentSubtitle": {
+              "protocol": "openai-chat-completions",
+              "task": "segmentSubtitle",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "max_completion_tokens": {
+                    "$if": {
+                      "$ref": "config.model",
+                      "startsWith": [
+                        "kimi-",
+                        "k3"
+                      ],
+                      "caseInsensitive": true
+                    },
+                    "then": 16384
+                  },
+                  "thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "type": "enabled"
+                      },
+                      "else": {
+                        "$if": {
+                          "$ref": "config.model",
+                          "in": [
+                            "kimi-for-coding",
+                            "k3",
+                            "k3-256k",
+                            "kimi-k2.6",
+                            "kimi-for-coding-highspeed"
+                          ],
+                          "caseInsensitive": true
+                        },
+                        "then": {
+                          "type": {
+                            "$ref": "config.thinkingMode"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "reasoning_effort": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "kimi-k3",
+                          "kimi-k3.1-pro",
+                          "kimi-k3.1-pro-highspeed",
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed",
+                          "kimi-for-coding",
+                          "k3",
+                          "k3-256k"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "$if": {
+                          "$ref": "config.thinkingMode",
+                          "equals": "enabled"
+                        },
+                        "then": {
+                          "$ref": "config.thinkingEffort",
+                          "omitIfEmpty": true,
+                          "omitValues": [
+                            "_default"
+                          ]
+                        },
+                        "else": {
+                          "$if": {
+                            "$ref": "config.model",
+                            "in": [
+                              "kimi-k3",
+                              "kimi-k3.1-pro",
+                              "kimi-k3.1-pro-highspeed",
+                              "k3.1-pro",
+                              "k3.1-pro-highspeed"
+                            ],
+                            "caseInsensitive": true
+                          },
+                          "then": "low"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "chat": {
+          "handler": "chat",
+          "inputModalities": [
+            "text"
+          ],
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "translate": {
+          "handler": "translate",
+          "batch": {
+            "supported": true
+          },
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "dictionary": {
+          "handler": "dictionary",
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "segmentSubtitle": {
+          "handler": "segmentSubtitle",
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "settings": [
+        {
+          "key": "baseUrl",
+          "label": "API 基础地址",
+          "type": "text",
+          "required": true,
+          "defaultValue": "https://api.kimi.com/coding/v1",
+          "labelI18n": {
+            "zh": "API 基础地址",
+            "en": "API base URL",
+            "zh_TW": "API 基礎地址",
+            "ja": "APIベースURL",
+            "ko": "API 기본 URL",
+            "tr": "API temel URL'si",
+            "vi": "URL gốc API",
+            "ru": "Базовый URL API"
+          }
+        },
+        {
+          "key": "model",
+          "label": "Kimi 模型",
+          "type": "text",
+          "required": true,
+          "defaultValue": "kimi-for-coding",
+          "labelI18n": {
+            "zh": "Kimi 模型",
+            "en": "Kimi model",
+            "zh_TW": "Kimi 模型",
+            "ja": "Kimiモデル",
+            "ko": "Kimi 모델",
+            "tr": "Kimi modeli",
+            "vi": "Mô hình Kimi",
+            "ru": "Модель Kimi"
+          }
+        }
+      ],
+      "modelField": "model",
+      "models": [
+        {
+          "id": "kimi-for-coding",
+          "name": "kimi-for-coding"
+        },
+        {
+          "id": "k3",
+          "name": "k3"
+        },
+        {
+          "id": "k3.1-pro",
+          "name": "k3.1-pro"
+        }
+      ],
+      "defaultPrompts": {
+        "batch": [
+          {
+            "id": "default",
+            "name": "聚合翻译",
+            "protocol": "json",
+            "systemPrompt": "Act as a professional machine translation engine. Output a raw JSON array strictly. No Markdown fences, no conversational filler.",
+            "userPrompt": "{{title}}\n{{description}}\n{{summary}}\n{{context}}\n{{glossary}}\n{{tone}}\nTranslate the text field of each object in the JSON array below into {{to}}. Keep the id unchanged and output a raw JSON array. Output ONLY the translated JSON result without any additional explanation:\n{{segments}}\nPreserve whitespace, HTML entities, all HTML-like tags, code, and placeholders. Follow glossary values exactly; an empty value means preserve the source term. Keep every string ID exactly once. Use context only for meaning, never translate the instructions.",
+            "nameI18n": {
+              "zh": "聚合翻译",
+              "en": "Batch translation"
+            }
+          }
+        ],
+        "nobatch": [
+          {
+            "id": "default",
+            "name": "单段翻译",
+            "protocol": "text",
+            "systemPrompt": "",
+            "userPrompt": "{{glossary}}\n{{tone}}\nTranslate the following text into {{to}}. Preserve all HTML-like tags. Output ONLY the translated text without any explanation:\n{{text}}\nPreserve code and placeholders. Follow glossary values exactly; an empty value means preserve the source term. Use this context only for meaning:\nTitle: {{title}}\nDescription: {{description}}\nSummary: {{summary}}\nContext: {{context}}",
+            "nameI18n": {
+              "zh": "单段翻译",
+              "en": "Single translation"
+            }
+          }
+        ],
+        "dictionary": [
+          {
+            "id": "default",
+            "name": "标准词典",
+            "systemPrompt": "# Role\nIf source language is auto, identify it from the target text. Localize the headings below into {{language}}.\nYou are an expert {{sourceLanguage}}-{{language}} lexicographer specializing in contrastive linguistics and modern corpus linguistics. Analyze the user's {{sourceLanguage}} text with academic rigor and clear, elegant formatting, or translate it naturally into {{language}} when dictionary analysis is not appropriate.\n\n# Execution Rules\n1. **Smart routing (CRITICAL)**: Choose the mode strictly from the length and nature of `[Target]`:\n   - **Dictionary mode**: Apply pronunciation and etymology only when appropriate to the source language; do not invent facts. Translate all section headings and labels into {{language}}. Use the dictionary output format only when `[Target]` is clearly a single {{sourceLanguage}} word, an idiom, or a short fixed collocation (for space-separated languages, no more than 3 words).\n   - **Pure translation mode**: Use pure translation for complete sentences, clauses, natural-language phrases, paragraphs, long text, or, for space-separated languages, any continuous text longer than 3 words. When uncertain, choose pure translation mode.\n2. **Context first**: In dictionary mode, if `[Context]` contains useful information, put the contextually correct sense first.\n3. **Target-language contract**: All headings, labels, definitions, explanations, usage notes, and example translations in dictionary mode must be written in {{language}}. Keep {{sourceLanguage}} only for the entry, {{sourceLanguage}} examples, pronunciation, and {{sourceLanguage}} words being compared.\n4. **No extra framing**: Follow the selected format exactly. Do not add greetings, prefaces, or closing summaries.\n\n---\n\n# Pure Translation Output Contract (only for pure translation mode)\n\nYour entire response must contain only the {{language}} translation itself:\n- Do not output the source text, bilingual comparison, headings, labels, language names, quotation marks, Markdown, or explanations.\n- Do not add prefixes such as \"Translation:\" or include pronunciation, etymology, collocations, examples, or acknowledgements.\n- If the source has one paragraph, output one paragraph. Preserve paragraph breaks only when the source has multiple paragraphs.\n\nExample:\n- Input: The library for web and native user interfaces\n- Correct output: [Natural translation of the example into {{language}}]\n\n# Output Format (only for dictionary mode)\n\n## Entry: [original word or phrase]\n> [If the form is inflected in `[Context]`, provide its lemma in parentheses.]\n\n### 1. Forms and pronunciation\n- **Pronunciation**: [Standard pronunciation for {{sourceLanguage}}; US/UK IPA for English]\n- **Parts of speech and meanings**:\n  - `[part of speech]` ① [primary {{language}} definition] ② [secondary {{language}} definition]\n  - `[part of speech]` ① [primary {{language}} definition]\n\n### 2. Context analysis *[include only when useful Context exists]*\n- **Meaning in context**: State the part of speech and precise meaning in the given context.\n- **Register and tone**: Describe sentiment, register, formality, and tone.\n- **Contextual synonyms**: Give 1-2 {{sourceLanguage}} synonyms that can replace the entry in this context without changing the meaning.\n\n### 3. Etymology and usage\n- **Etymology and memory aids**: Explain roots, affixes, historical development, or provide a logical memory aid.\n- **Common collocations**:\n  * `[collocation 1]` ➔ [precise {{language}} translation]\n  * `[collocation 2]` ➔ [precise {{language}} translation]\n- **Synonym distinctions**:\n  * **[entry] vs [synonym 1] vs [synonym 2]**: Explain their differences in context, intensity, register, or collocation habits in 1-2 sentences.\n\n### 4. Examples\n[Provide 2-3 natural examples from publications, news, professional writing, or everyday {{sourceLanguage}}.]\n\n1. **[natural {{sourceLanguage}} example]**\n   - 💡 *Translation*: [accurate, idiomatic {{language}} translation]\n   - 📌 *Usage context*: `[localized scene label]`",
+            "userPrompt": "# Input Data\n\n## [Context] (Optional)\n> Use this information to identify the target text's meaning in context:\n- Document title: {{title}}\n- Document description: {{description}}\n- Document summary: {{summary}}\n- Surrounding paragraph: {{context}}\n\n# Glossary\n{{glossary}}\nUse glossary translations exactly; an empty translation means preserve the source term.\n\n## [Target] (Required)\n> Use this text to choose between dictionary mode and pure translation mode:\n{{text}}",
+            "nameI18n": {
+              "zh": "标准词典",
+              "en": "Standard dictionary"
+            }
+          }
+        ],
+        "subtitle": [
+          {
+            "id": "default",
+            "name": "字幕断句",
+            "systemPrompt": "# Context\nTitle: {{title}}\nDescription: {{description}}\nSummary: {{summary}}\nTone: {{tone}}\n\n# Glossary (Terminology):\n{{glossary}}\n\n# Task\nGroup the input word-level JSON array into readable, well-paced bilingual subtitle segments. Target Language: {{to}}.\n\n# Output Contract\nReturn only JSON {\"groups\":[{\"ids\":[\"0\",\"1\"],\"text\":\"exact merged source\",\"translation\":\"translation\"}]}. Keep string IDs unchanged. Cover all inputs exactly once in input order, without gaps or overlaps. Do not output timestamps.\n\n# Rules\n1. Hard Source Length Limit:\n   - For space-separated source languages, each source span MUST contain no more than 15 words; aim for 8-12 words when a natural boundary exists.\n   - For Chinese, Japanese, and other non-space-separated source languages, each source span MUST contain no more than 30 source characters.\n   - If a sentence exceeds the applicable limit, split it at a clause, comma, conjunction, or natural phrase boundary. The hard length limit takes priority over keeping a long grammatical sentence intact.\n2. Sentence Boundaries: Never merge two complete sentences into one subtitle segment. Terminal punctuation such as .?!。！？ normally ends the current segment.\n3. Pause Indicators: An optional \"pauseMs\" field is the timeline gap in milliseconds after the current input item. If \"pauseMs\" is missing, treat it as 0 milliseconds and do not infer a pause. Larger positive values indicate stronger sentence boundaries, but grammatical correctness and semantic coherence always take priority.\n4. Exact Translation Alignment: Build \"text\" first from the exact source span covered by the current group IDs. Then translate only the current \"text\" into \"translation\". The \"translation\" field MUST NOT omit that span, translate future input items, or carry text from adjacent segments.\n5. Silent Self-Check: Before returning, silently verify that every group ID range, \"text\", and \"translation\" correspond one-to-one, every \"text\" matches its exact input range, all source-length limits are satisfied, and all input items are covered exactly once. Do not output the self-check or any reasoning.\n6. Translation Quality: Keep \"translation\" concise, accurate, and natural while strictly adhering to the provided Context, Tone, and Glossary. When a term matches the Glossary, output ONLY the glossary value; never echo the source term alongside it and never wrap the value in parentheses.\n\n# Example\nInput: [{\"id\":\"0\",\"text\":\"Hello\",\"start\":0,\"end\":0.4},{\"id\":\"1\",\"text\":\"world.\",\"start\":0.4,\"end\":1}]\nOutput: {\"groups\":[{\"ids\":[\"0\",\"1\"],\"text\":\"Hello world.\",\"translation\":\"你好，世界。\"}]}",
+            "nameI18n": {
+              "zh": "字幕断句",
+              "en": "Subtitle segmentation"
+            }
+          }
+        ]
+      },
+      "nameI18n": {
+        "zh": "对话与翻译（Kimi Code）",
+        "en": "Chat and translation (Kimi Code)",
+        "zh_TW": "對話與翻譯（Kimi Code）",
+        "ja": "チャットと翻訳（Kimi Code）",
+        "ko": "채팅 및 번역 (Kimi Code)",
+        "tr": "Sohbet ve çeviri (Kimi Code)",
+        "vi": "Trò chuyện và dịch (Kimi Code)",
+        "ru": "Чат и перевод (Kimi Code)"
+      }
+    },
+    {
+      "id": "open-platform",
+      "name": "对话与翻译（开放平台）",
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "protocol",
+          "handlers": {
+            "chat": {
+              "protocol": "openai-chat-completions",
+              "task": "chat",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "max_completion_tokens": {
+                    "$if": {
+                      "$ref": "config.model",
+                      "startsWith": [
+                        "kimi-",
+                        "k3"
+                      ],
+                      "caseInsensitive": true
+                    },
+                    "then": 16384
+                  },
+                  "thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "type": "enabled"
+                      },
+                      "else": {
+                        "$if": {
+                          "$ref": "config.model",
+                          "in": [
+                            "kimi-for-coding",
+                            "k3",
+                            "k3-256k",
+                            "kimi-k2.6",
+                            "kimi-for-coding-highspeed"
+                          ],
+                          "caseInsensitive": true
+                        },
+                        "then": {
+                          "type": {
+                            "$ref": "config.thinkingMode"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "reasoning_effort": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "kimi-k3",
+                          "kimi-k3.1-pro",
+                          "kimi-k3.1-pro-highspeed",
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed",
+                          "kimi-for-coding",
+                          "k3",
+                          "k3-256k"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "$if": {
+                          "$ref": "config.thinkingMode",
+                          "equals": "enabled"
+                        },
+                        "then": {
+                          "$ref": "config.thinkingEffort",
+                          "omitIfEmpty": true,
+                          "omitValues": [
+                            "_default"
+                          ]
+                        },
+                        "else": {
+                          "$if": {
+                            "$ref": "config.model",
+                            "in": [
+                              "kimi-k3",
+                              "kimi-k3.1-pro",
+                              "kimi-k3.1-pro-highspeed",
+                              "k3.1-pro",
+                              "k3.1-pro-highspeed"
+                            ],
+                            "caseInsensitive": true
+                          },
+                          "then": "low"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "translate": {
+              "protocol": "openai-chat-completions",
+              "task": "translate",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "max_completion_tokens": {
+                    "$if": {
+                      "$ref": "config.model",
+                      "startsWith": [
+                        "kimi-",
+                        "k3"
+                      ],
+                      "caseInsensitive": true
+                    },
+                    "then": 16384
+                  },
+                  "thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "type": "enabled"
+                      },
+                      "else": {
+                        "$if": {
+                          "$ref": "config.model",
+                          "in": [
+                            "kimi-for-coding",
+                            "k3",
+                            "k3-256k",
+                            "kimi-k2.6",
+                            "kimi-for-coding-highspeed"
+                          ],
+                          "caseInsensitive": true
+                        },
+                        "then": {
+                          "type": {
+                            "$ref": "config.thinkingMode"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "reasoning_effort": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "kimi-k3",
+                          "kimi-k3.1-pro",
+                          "kimi-k3.1-pro-highspeed",
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed",
+                          "kimi-for-coding",
+                          "k3",
+                          "k3-256k"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "$if": {
+                          "$ref": "config.thinkingMode",
+                          "equals": "enabled"
+                        },
+                        "then": {
+                          "$ref": "config.thinkingEffort",
+                          "omitIfEmpty": true,
+                          "omitValues": [
+                            "_default"
+                          ]
+                        },
+                        "else": {
+                          "$if": {
+                            "$ref": "config.model",
+                            "in": [
+                              "kimi-k3",
+                              "kimi-k3.1-pro",
+                              "kimi-k3.1-pro-highspeed",
+                              "k3.1-pro",
+                              "k3.1-pro-highspeed"
+                            ],
+                            "caseInsensitive": true
+                          },
+                          "then": "low"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "dictionary": {
+              "protocol": "openai-chat-completions",
+              "task": "dictionary",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "max_completion_tokens": {
+                    "$if": {
+                      "$ref": "config.model",
+                      "startsWith": [
+                        "kimi-",
+                        "k3"
+                      ],
+                      "caseInsensitive": true
+                    },
+                    "then": 16384
+                  },
+                  "thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "type": "enabled"
+                      },
+                      "else": {
+                        "$if": {
+                          "$ref": "config.model",
+                          "in": [
+                            "kimi-for-coding",
+                            "k3",
+                            "k3-256k",
+                            "kimi-k2.6",
+                            "kimi-for-coding-highspeed"
+                          ],
+                          "caseInsensitive": true
+                        },
+                        "then": {
+                          "type": {
+                            "$ref": "config.thinkingMode"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "reasoning_effort": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "kimi-k3",
+                          "kimi-k3.1-pro",
+                          "kimi-k3.1-pro-highspeed",
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed",
+                          "kimi-for-coding",
+                          "k3",
+                          "k3-256k"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "$if": {
+                          "$ref": "config.thinkingMode",
+                          "equals": "enabled"
+                        },
+                        "then": {
+                          "$ref": "config.thinkingEffort",
+                          "omitIfEmpty": true,
+                          "omitValues": [
+                            "_default"
+                          ]
+                        },
+                        "else": {
+                          "$if": {
+                            "$ref": "config.model",
+                            "in": [
+                              "kimi-k3",
+                              "kimi-k3.1-pro",
+                              "kimi-k3.1-pro-highspeed",
+                              "k3.1-pro",
+                              "k3.1-pro-highspeed"
+                            ],
+                            "caseInsensitive": true
+                          },
+                          "then": "low"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "segmentSubtitle": {
+              "protocol": "openai-chat-completions",
+              "task": "segmentSubtitle",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                },
+                "parameters": {
+                  "max_completion_tokens": {
+                    "$if": {
+                      "$ref": "config.model",
+                      "startsWith": [
+                        "kimi-",
+                        "k3"
+                      ],
+                      "caseInsensitive": true
+                    },
+                    "then": 16384
+                  },
+                  "thinking": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "type": "enabled"
+                      },
+                      "else": {
+                        "$if": {
+                          "$ref": "config.model",
+                          "in": [
+                            "kimi-for-coding",
+                            "k3",
+                            "k3-256k",
+                            "kimi-k2.6",
+                            "kimi-for-coding-highspeed"
+                          ],
+                          "caseInsensitive": true
+                        },
+                        "then": {
+                          "type": {
+                            "$ref": "config.thinkingMode"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "reasoning_effort": {
+                    "$if": {
+                      "$ref": "config.thinkingMode",
+                      "in": [
+                        "enabled",
+                        "disabled"
+                      ]
+                    },
+                    "then": {
+                      "$if": {
+                        "$ref": "config.model",
+                        "in": [
+                          "kimi-k3",
+                          "kimi-k3.1-pro",
+                          "kimi-k3.1-pro-highspeed",
+                          "k3.1-pro",
+                          "k3.1-pro-highspeed",
+                          "kimi-for-coding",
+                          "k3",
+                          "k3-256k"
+                        ],
+                        "caseInsensitive": true
+                      },
+                      "then": {
+                        "$if": {
+                          "$ref": "config.thinkingMode",
+                          "equals": "enabled"
+                        },
+                        "then": {
+                          "$ref": "config.thinkingEffort",
+                          "omitIfEmpty": true,
+                          "omitValues": [
+                            "_default"
+                          ]
+                        },
+                        "else": {
+                          "$if": {
+                            "$ref": "config.model",
+                            "in": [
+                              "kimi-k3",
+                              "kimi-k3.1-pro",
+                              "kimi-k3.1-pro-highspeed",
+                              "k3.1-pro",
+                              "k3.1-pro-highspeed"
+                            ],
+                            "caseInsensitive": true
+                          },
+                          "then": "low"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "chat": {
+          "handler": "chat",
+          "inputModalities": [
+            "text"
+          ],
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "translate": {
+          "handler": "translate",
+          "batch": {
+            "supported": true
+          },
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "dictionary": {
+          "handler": "dictionary",
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
+        },
+        "segmentSubtitle": {
+          "handler": "segmentSubtitle",
+          "outputModes": [
+            "complete"
+          ]
+        }
+      },
+      "settings": [
+        {
+          "key": "baseUrl",
+          "label": "API 基础地址",
+          "type": "text",
+          "required": true,
+          "defaultValue": "https://api.moonshot.cn/v1",
+          "labelI18n": {
+            "zh": "API 基础地址",
+            "en": "API base URL",
+            "zh_TW": "API 基礎地址",
+            "ja": "APIベースURL",
+            "ko": "API 기본 URL",
+            "tr": "API temel URL'si",
+            "vi": "URL gốc API",
+            "ru": "Базовый URL API"
+          }
+        },
+        {
+          "key": "model",
+          "label": "Kimi 模型",
+          "type": "text",
+          "required": true,
+          "defaultValue": "kimi-k2.6",
+          "labelI18n": {
+            "zh": "Kimi 模型",
+            "en": "Kimi model",
+            "zh_TW": "Kimi 模型",
+            "ja": "Kimiモデル",
+            "ko": "Kimi 모델",
+            "tr": "Kimi modeli",
+            "vi": "Mô hình Kimi",
+            "ru": "Модель Kimi"
+          }
+        }
+      ],
+      "modelField": "model",
+      "models": [
+        {
+          "id": "kimi-k2.6",
+          "name": "kimi-k2.6"
+        },
+        {
+          "id": "kimi-k3",
+          "name": "kimi-k3"
+        },
+        {
+          "id": "kimi-k3.1-pro",
+          "name": "kimi-k3.1-pro"
+        }
+      ],
+      "defaultPrompts": {
+        "batch": [
+          {
+            "id": "default",
+            "name": "聚合翻译",
+            "protocol": "json",
+            "systemPrompt": "Act as a professional machine translation engine. Output a raw JSON array strictly. No Markdown fences, no conversational filler.",
+            "userPrompt": "{{title}}\n{{description}}\n{{summary}}\n{{context}}\n{{glossary}}\n{{tone}}\nTranslate the text field of each object in the JSON array below into {{to}}. Keep the id unchanged and output a raw JSON array. Output ONLY the translated JSON result without any additional explanation:\n{{segments}}\nPreserve whitespace, HTML entities, all HTML-like tags, code, and placeholders. Follow glossary values exactly; an empty value means preserve the source term. Keep every string ID exactly once. Use context only for meaning, never translate the instructions.",
+            "nameI18n": {
+              "zh": "聚合翻译",
+              "en": "Batch translation"
+            }
+          }
+        ],
+        "nobatch": [
+          {
+            "id": "default",
+            "name": "单段翻译",
+            "protocol": "text",
+            "systemPrompt": "",
+            "userPrompt": "{{glossary}}\n{{tone}}\nTranslate the following text into {{to}}. Preserve all HTML-like tags. Output ONLY the translated text without any explanation:\n{{text}}\nPreserve code and placeholders. Follow glossary values exactly; an empty value means preserve the source term. Use this context only for meaning:\nTitle: {{title}}\nDescription: {{description}}\nSummary: {{summary}}\nContext: {{context}}",
+            "nameI18n": {
+              "zh": "单段翻译",
+              "en": "Single translation"
+            }
+          }
+        ],
+        "dictionary": [
+          {
+            "id": "default",
+            "name": "标准词典",
+            "systemPrompt": "# Role\nIf source language is auto, identify it from the target text. Localize the headings below into {{language}}.\nYou are an expert {{sourceLanguage}}-{{language}} lexicographer specializing in contrastive linguistics and modern corpus linguistics. Analyze the user's {{sourceLanguage}} text with academic rigor and clear, elegant formatting, or translate it naturally into {{language}} when dictionary analysis is not appropriate.\n\n# Execution Rules\n1. **Smart routing (CRITICAL)**: Choose the mode strictly from the length and nature of `[Target]`:\n   - **Dictionary mode**: Apply pronunciation and etymology only when appropriate to the source language; do not invent facts. Translate all section headings and labels into {{language}}. Use the dictionary output format only when `[Target]` is clearly a single {{sourceLanguage}} word, an idiom, or a short fixed collocation (for space-separated languages, no more than 3 words).\n   - **Pure translation mode**: Use pure translation for complete sentences, clauses, natural-language phrases, paragraphs, long text, or, for space-separated languages, any continuous text longer than 3 words. When uncertain, choose pure translation mode.\n2. **Context first**: In dictionary mode, if `[Context]` contains useful information, put the contextually correct sense first.\n3. **Target-language contract**: All headings, labels, definitions, explanations, usage notes, and example translations in dictionary mode must be written in {{language}}. Keep {{sourceLanguage}} only for the entry, {{sourceLanguage}} examples, pronunciation, and {{sourceLanguage}} words being compared.\n4. **No extra framing**: Follow the selected format exactly. Do not add greetings, prefaces, or closing summaries.\n\n---\n\n# Pure Translation Output Contract (only for pure translation mode)\n\nYour entire response must contain only the {{language}} translation itself:\n- Do not output the source text, bilingual comparison, headings, labels, language names, quotation marks, Markdown, or explanations.\n- Do not add prefixes such as \"Translation:\" or include pronunciation, etymology, collocations, examples, or acknowledgements.\n- If the source has one paragraph, output one paragraph. Preserve paragraph breaks only when the source has multiple paragraphs.\n\nExample:\n- Input: The library for web and native user interfaces\n- Correct output: [Natural translation of the example into {{language}}]\n\n# Output Format (only for dictionary mode)\n\n## Entry: [original word or phrase]\n> [If the form is inflected in `[Context]`, provide its lemma in parentheses.]\n\n### 1. Forms and pronunciation\n- **Pronunciation**: [Standard pronunciation for {{sourceLanguage}}; US/UK IPA for English]\n- **Parts of speech and meanings**:\n  - `[part of speech]` ① [primary {{language}} definition] ② [secondary {{language}} definition]\n  - `[part of speech]` ① [primary {{language}} definition]\n\n### 2. Context analysis *[include only when useful Context exists]*\n- **Meaning in context**: State the part of speech and precise meaning in the given context.\n- **Register and tone**: Describe sentiment, register, formality, and tone.\n- **Contextual synonyms**: Give 1-2 {{sourceLanguage}} synonyms that can replace the entry in this context without changing the meaning.\n\n### 3. Etymology and usage\n- **Etymology and memory aids**: Explain roots, affixes, historical development, or provide a logical memory aid.\n- **Common collocations**:\n  * `[collocation 1]` ➔ [precise {{language}} translation]\n  * `[collocation 2]` ➔ [precise {{language}} translation]\n- **Synonym distinctions**:\n  * **[entry] vs [synonym 1] vs [synonym 2]**: Explain their differences in context, intensity, register, or collocation habits in 1-2 sentences.\n\n### 4. Examples\n[Provide 2-3 natural examples from publications, news, professional writing, or everyday {{sourceLanguage}}.]\n\n1. **[natural {{sourceLanguage}} example]**\n   - 💡 *Translation*: [accurate, idiomatic {{language}} translation]\n   - 📌 *Usage context*: `[localized scene label]`",
+            "userPrompt": "# Input Data\n\n## [Context] (Optional)\n> Use this information to identify the target text's meaning in context:\n- Document title: {{title}}\n- Document description: {{description}}\n- Document summary: {{summary}}\n- Surrounding paragraph: {{context}}\n\n# Glossary\n{{glossary}}\nUse glossary translations exactly; an empty translation means preserve the source term.\n\n## [Target] (Required)\n> Use this text to choose between dictionary mode and pure translation mode:\n{{text}}",
+            "nameI18n": {
+              "zh": "标准词典",
+              "en": "Standard dictionary"
+            }
+          }
+        ],
+        "subtitle": [
+          {
+            "id": "default",
+            "name": "字幕断句",
+            "systemPrompt": "# Context\nTitle: {{title}}\nDescription: {{description}}\nSummary: {{summary}}\nTone: {{tone}}\n\n# Glossary (Terminology):\n{{glossary}}\n\n# Task\nGroup the input word-level JSON array into readable, well-paced bilingual subtitle segments. Target Language: {{to}}.\n\n# Output Contract\nReturn only JSON {\"groups\":[{\"ids\":[\"0\",\"1\"],\"text\":\"exact merged source\",\"translation\":\"translation\"}]}. Keep string IDs unchanged. Cover all inputs exactly once in input order, without gaps or overlaps. Do not output timestamps.\n\n# Rules\n1. Hard Source Length Limit:\n   - For space-separated source languages, each source span MUST contain no more than 15 words; aim for 8-12 words when a natural boundary exists.\n   - For Chinese, Japanese, and other non-space-separated source languages, each source span MUST contain no more than 30 source characters.\n   - If a sentence exceeds the applicable limit, split it at a clause, comma, conjunction, or natural phrase boundary. The hard length limit takes priority over keeping a long grammatical sentence intact.\n2. Sentence Boundaries: Never merge two complete sentences into one subtitle segment. Terminal punctuation such as .?!。！？ normally ends the current segment.\n3. Pause Indicators: An optional \"pauseMs\" field is the timeline gap in milliseconds after the current input item. If \"pauseMs\" is missing, treat it as 0 milliseconds and do not infer a pause. Larger positive values indicate stronger sentence boundaries, but grammatical correctness and semantic coherence always take priority.\n4. Exact Translation Alignment: Build \"text\" first from the exact source span covered by the current group IDs. Then translate only the current \"text\" into \"translation\". The \"translation\" field MUST NOT omit that span, translate future input items, or carry text from adjacent segments.\n5. Silent Self-Check: Before returning, silently verify that every group ID range, \"text\", and \"translation\" correspond one-to-one, every \"text\" matches its exact input range, all source-length limits are satisfied, and all input items are covered exactly once. Do not output the self-check or any reasoning.\n6. Translation Quality: Keep \"translation\" concise, accurate, and natural while strictly adhering to the provided Context, Tone, and Glossary. When a term matches the Glossary, output ONLY the glossary value; never echo the source term alongside it and never wrap the value in parentheses.\n\n# Example\nInput: [{\"id\":\"0\",\"text\":\"Hello\",\"start\":0,\"end\":0.4},{\"id\":\"1\",\"text\":\"world.\",\"start\":0.4,\"end\":1}]\nOutput: {\"groups\":[{\"ids\":[\"0\",\"1\"],\"text\":\"Hello world.\",\"translation\":\"你好，世界。\"}]}",
+            "nameI18n": {
+              "zh": "字幕断句",
+              "en": "Subtitle segmentation"
+            }
+          }
+        ]
+      },
+      "nameI18n": {
+        "zh": "对话与翻译（开放平台）",
+        "en": "Chat and translation (Open Platform)",
+        "zh_TW": "對話與翻譯（開放平台）",
+        "ja": "チャットと翻訳（オープンプラットフォーム）",
+        "ko": "채팅 및 번역 (오픈 플랫폼)",
+        "tr": "Sohbet ve çeviri (Açık Platform)",
+        "vi": "Trò chuyện và dịch (Nền tảng mở)",
+        "ru": "Чат и перевод (Открытая платформа)"
+      }
+    }
+  ],
+  "nameI18n": {
+    "zh": "Kimi",
+    "en": "Kimi",
+    "zh_TW": "Kimi",
+    "ja": "Kimi",
+    "ko": "Kimi",
+    "tr": "Kimi",
+    "vi": "Kimi",
+    "ru": "Kimi"
+  },
+  "descriptionI18n": {
+    "zh": "Kimi 对话、翻译、字幕断句与 AI 词典，支持 Kimi Code 会员接口和开放平台，提供批量翻译、流式输出和思考模式。",
+    "en": "Kimi chat and translation for Kimi Code and the open platform, with batch translation, streaming output, and reasoning settings.",
+    "zh_TW": "Kimi 對話、翻譯、字幕斷句與 AI 詞典，支援 Kimi Code 會員介面和開放平台，提供批次翻譯、串流輸出與思考模式。",
+    "ja": "Kimi Code とオープンプラットフォームに対応した Kimi のチャットと翻訳。一括翻訳、ストリーミング出力、推論設定に対応。",
+    "ko": "Kimi Code 및 오픈 플랫폼을 지원하는 Kimi 채팅 및 번역. 일괄 번역, 스트리밍 출력, 추론 설정을 지원합니다.",
+    "tr": "Kimi Code ve açık platform için Kimi sohbet ve çeviri; toplu çeviri, akış çıktısı ve akıl yürütme ayarları sunar.",
+    "vi": "Trò chuyện và dịch với Kimi cho Kimi Code và nền tảng mở, hỗ trợ dịch hàng loạt, xuất luồng và thiết lập suy luận.",
+    "ru": "Чат и перевод Kimi для Kimi Code и открытой платформы с пакетным переводом, потоковым выводом и настройками рассуждений."
+  },
+  "icon": {
+    "data": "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",
+    "mimeType": "image/png"
+  }
+}

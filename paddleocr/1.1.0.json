@@ -1,0 +1,284 @@
+{
+  "id": "paddleocr",
+  "name": "PaddleOCR",
+  "nameI18n": {
+    "zh": "PaddleOCR",
+    "en": "PaddleOCR",
+    "zh_TW": "PaddleOCR",
+    "ja": "PaddleOCR",
+    "ko": "PaddleOCR",
+    "tr": "PaddleOCR",
+    "vi": "PaddleOCR",
+    "ru": "PaddleOCR"
+  },
+  "version": "1.1.0",
+  "apiVersion": 3,
+  "description": "PaddleOCR 官方异步 API：PP-OCR 文字识别（含文字行坐标）与 PP-StructureV3 / PaddleOCR-VL 文档解析。",
+  "descriptionI18n": {
+    "zh": "PaddleOCR 官方异步 API：PP-OCR 文字识别（含文字行坐标）与 PP-StructureV3 / PaddleOCR-VL 文档解析。",
+    "en": "PaddleOCR official async API: PP-OCR text recognition with line boxes, and PP-StructureV3 / PaddleOCR-VL document parsing.",
+    "zh_TW": "PaddleOCR 官方非同步 API：PP-OCR 文字辨識（含文字行座標）與 PP-StructureV3 / PaddleOCR-VL 文件解析。",
+    "ja": "PaddleOCR 公式非同期 API：PP-OCR 文字認識（行座標付き）と PP-StructureV3 / PaddleOCR-VL 文書解析。",
+    "ko": "PaddleOCR 공식 비동기 API: 텍스트 줄 좌표가 포함된 PP-OCR 인식과 PP-StructureV3 / PaddleOCR-VL 문서 분석.",
+    "tr": "PaddleOCR resmî eşzamansız API: metin satırı koordinatlı PP-OCR tanıma ve PP-StructureV3 / PaddleOCR-VL belge ayrıştırma.",
+    "vi": "API bất đồng bộ chính thức của PaddleOCR: nhận dạng văn bản PP-OCR kèm tọa độ dòng, và phân tích tài liệu PP-StructureV3 / PaddleOCR-VL.",
+    "ru": "Официальный асинхронный API PaddleOCR: распознавание текста PP-OCR с координатами строк и разбор документов PP-StructureV3 / PaddleOCR-VL."
+  },
+  "permissions": {
+    "network": [
+      "https://paddleocr.aistudio-app.com",
+      "https://paddleocr-store.bj.bcebos.com",
+      "https://paddleocr-store-1.bj.bcebos.com",
+      "https://paddleocr-store-2.bj.bcebos.com",
+      "https://paddleocr-store-3.bj.bcebos.com",
+      "https://paddleocr-store-4.bj.bcebos.com",
+      "https://paddleocr-store-5.bj.bcebos.com",
+      "https://paddleocr-store-6.bj.bcebos.com",
+      "https://paddleocr-store-7.bj.bcebos.com",
+      "https://paddleocr-store-8.bj.bcebos.com",
+      "https://paddleocr-store-9.bj.bcebos.com"
+    ],
+    "endpointFields": [
+      "baseUrl",
+      "resultOrigin"
+    ],
+    "originRewrite": [
+      "https://paddleocr.aistudio-app.com"
+    ]
+  },
+  "sharedSettings": [
+    {
+      "key": "baseUrl",
+      "label": "接口地址",
+      "type": "text",
+      "required": true,
+      "defaultValue": "https://paddleocr.aistudio-app.com",
+      "labelI18n": {
+        "zh": "接口地址",
+        "en": "API base URL",
+        "zh_TW": "介面地址",
+        "ja": "API ベース URL",
+        "ko": "API 기본 URL",
+        "tr": "API temel URL'si",
+        "vi": "URL cơ sở API",
+        "ru": "Базовый URL API"
+      }
+    },
+    {
+      "key": "apiKey",
+      "label": "AI Studio Access Token",
+      "type": "password",
+      "isSecret": true,
+      "required": true,
+      "labelI18n": {
+        "zh": "AI Studio Access Token",
+        "en": "AI Studio Access Token"
+      }
+    },
+    {
+      "key": "resultOrigin",
+      "label": "额外结果下载域名（可选）",
+      "type": "text",
+      "labelI18n": {
+        "zh": "额外结果下载域名（可选）",
+        "en": "Additional result download origin (optional)",
+        "zh_TW": "額外結果下載網域（選填）",
+        "ja": "追加の結果ダウンロード元（任意）",
+        "ko": "추가 결과 다운로드 도메인 (선택)",
+        "tr": "Ek sonuç indirme kaynağı (isteğe bağlı)",
+        "vi": "Nguồn tải kết quả bổ sung (tùy chọn)",
+        "ru": "Дополнительный источник загрузки результатов (необязательно)"
+      },
+      "helpTextI18n": {
+        "zh": "常用 BOS 下载域名已内置。若返回的结果下载域名未获授权，请填写该 HTTPS 来源，例如 https://files.example.com。",
+        "en": "Common BOS download origins are built in. If access to a returned download origin is denied, enter its HTTPS origin, such as https://files.example.com.",
+        "zh_TW": "常用 BOS 下載網域已內建。若回傳的下載網域未獲授權，請填寫其 HTTPS 來源，例如 https://files.example.com。",
+        "ja": "一般的な BOS のダウンロード元は登録済みです。結果の取得元が許可されていない場合は、その HTTPS オリジンを入力します（例：https://files.example.com）。",
+        "ko": "일반적인 BOS 다운로드 도메인은 기본으로 허용됩니다. 결과 다운로드 도메인이 허용되지 않은 경우 해당 HTTPS 출처를 입력하세요. 예: https://files.example.com",
+        "tr": "Yaygın BOS indirme kaynakları yerleşiktir. Sonuç bağlantısının kaynağına izin verilmiyorsa HTTPS kaynağını girin. Örnek: https://files.example.com.",
+        "vi": "Các nguồn tải BOS phổ biến đã được tích hợp. Nếu nguồn tải kết quả chưa được cấp quyền, hãy nhập nguồn HTTPS đó, ví dụ https://files.example.com.",
+        "ru": "Обычные источники BOS уже разрешены. Если доступ к источнику загрузки отклонён, укажите его адрес HTTPS, например https://files.example.com."
+      },
+      "helpText": "常用 BOS 下载域名已内置。若返回的结果下载域名未获授权，请填写该 HTTPS 来源，例如 https://files.example.com。"
+    }
+  ],
+  "services": [
+    {
+      "id": "text-ocr",
+      "name": "文字识别",
+      "nameI18n": {
+        "zh": "文字识别",
+        "en": "Text OCR",
+        "zh_TW": "文字辨識",
+        "ja": "文字認識",
+        "ko": "텍스트 인식",
+        "tr": "Metin OCR",
+        "vi": "Nhận dạng văn bản",
+        "ru": "Распознавание текста"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "protocol",
+          "handlers": {
+            "recognizeText": {
+              "protocol": "paddleocr-async-v2",
+              "task": "recognizeText",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "recognizeText": {
+          "handler": "recognizeText",
+          "inputModalities": [
+            "image"
+          ],
+          "outputModes": [
+            "complete"
+          ],
+          "coordinates": true
+        }
+      },
+      "settings": [
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "text",
+          "defaultValue": "PP-OCRv6",
+          "required": true,
+          "labelI18n": {
+            "zh": "模型",
+            "en": "Model",
+            "zh_TW": "模型",
+            "ja": "モデル",
+            "ko": "모델",
+            "tr": "Model",
+            "vi": "Mô hình",
+            "ru": "Модель"
+          }
+        }
+      ],
+      "modelField": "model",
+      "allowCustomModel": false,
+      "models": [
+        {
+          "id": "PP-OCRv6"
+        },
+        {
+          "id": "PP-OCRv5"
+        },
+        {
+          "id": "PP-OCRv5-latin"
+        }
+      ]
+    },
+    {
+      "id": "doc-parsing",
+      "name": "文档解析",
+      "nameI18n": {
+        "zh": "文档解析",
+        "en": "Document parsing",
+        "zh_TW": "文件解析",
+        "ja": "文書解析",
+        "ko": "문서 분석",
+        "tr": "Belge ayrıştırma",
+        "vi": "Phân tích tài liệu",
+        "ru": "Разбор документов"
+      },
+      "implementation": {
+        "kind": "declarative",
+        "rules": {
+          "format": "protocol",
+          "handlers": {
+            "parseImage": {
+              "protocol": "paddleocr-async-v2",
+              "task": "parseImage",
+              "request": {
+                "baseUrl": {
+                  "$ref": "config.baseUrl"
+                },
+                "model": {
+                  "$ref": "config.model"
+                },
+                "auth": {
+                  "type": "bearer",
+                  "secret": {
+                    "$secret": "apiKey"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "capabilities": {
+        "parseImage": {
+          "handler": "parseImage",
+          "inputModalities": [
+            "image"
+          ],
+          "outputModes": [
+            "complete"
+          ],
+          "taskModes": [
+            "doc"
+          ],
+          "coordinates": false,
+          "includesLayout": true
+        }
+      },
+      "settings": [
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "text",
+          "defaultValue": "PaddleOCR-VL-1.6",
+          "required": true,
+          "labelI18n": {
+            "zh": "模型",
+            "en": "Model",
+            "zh_TW": "模型",
+            "ja": "モデル",
+            "ko": "모델",
+            "tr": "Model",
+            "vi": "Mô hình",
+            "ru": "Модель"
+          }
+        }
+      ],
+      "modelField": "model",
+      "allowCustomModel": false,
+      "models": [
+        {
+          "id": "PaddleOCR-VL-1.6"
+        },
+        {
+          "id": "PaddleOCR-VL-1.5"
+        },
+        {
+          "id": "PP-StructureV3"
+        }
+      ]
+    }
+  ],
+  "freeTier": "quota-limited",
+  "icon": {
+    "data": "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",
+    "mimeType": "image/png"
+  }
+}
