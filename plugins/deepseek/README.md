@@ -42,7 +42,7 @@ JSON 选择 `openai-chat-completions` 协议和 `chat` / `translate` 任务，�
 
 ## 图片全文识别（VLM）
 
-导入新版插件 ZIP 后，在「服务配置 → 添加 → 插件接口」选择 DeepSeek 的「图片全文识别（VLM）」。填写自己的 DeepSeek API Key 并保存，再在图片识别场景选择该实例。该实例有独立的 API 基础地址和凭据配置。
+导入新版单文件 JSON 插件后，在「服务配置 → 添加 → 插件接口」选择 DeepSeek 的「图片全文识别（VLM）」。填写自己的 DeepSeek API Key 并保存，再在图片识别场景选择该实例。该实例有独立的 API 基础地址和凭据配置。
 
 服务默认使用 `deepseek-flash` 并关闭思考。可手填支持图片输入的兼容模型 ID。默认提示词「纯文本识别」可在插件列表预览。服务提取截图或扫描页的可见原文，无文字坐标。支持文档模式，可用于全文识别和翻译，坐标定位与图片擦除回填不在此服务范围内。 [DeepSeek 图像理解文档](https://api-docs.deepseek.com/zh-cn/guides/vision/)
 

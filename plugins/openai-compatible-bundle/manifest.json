@@ -1,13 +1,17 @@
 {
   "id": "openai-compatible-bundle",
   "name": "OpenAI 兼容协议",
-  "version": "2.0.9",
-  "apiVersion": 1,
+  "version": "2.1.0",
+  "apiVersion": 3,
   "icon": "assets/logo.png",
   "description": "OpenAI 兼容协议：对话、翻译、字幕断句与 AI 词典、语音识别、语音合成和图片全文识别。",
   "permissions": {
-    "network": ["https://api.openai.com"],
-    "endpointFields": ["baseUrl"]
+    "network": [
+      "https://api.openai.com"
+    ],
+    "endpointFields": [
+      "baseUrl"
+    ]
   },
   "sharedSettings": [
     {
@@ -39,29 +43,42 @@
       "id": "chat-completions",
       "name": "对话与翻译（LLM）",
       "implementation": {
-        "kind": "script",
-        "entry": "services/chat.js"
+        "kind": "declarative",
+        "entry": "services/chat.json"
       },
       "capabilities": {
         "chat": {
           "handler": "chat",
-          "inputModalities": ["text"],
-          "outputModes": ["complete", "stream"]
+          "inputModalities": [
+            "text"
+          ],
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
         },
         "translate": {
           "handler": "translate",
           "batch": {
             "supported": true
           },
-          "outputModes": ["complete", "stream"]
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
         },
         "dictionary": {
           "handler": "dictionary",
-          "outputModes": ["complete", "stream"]
+          "outputModes": [
+            "complete",
+            "stream"
+          ]
         },
         "segmentSubtitle": {
           "handler": "segmentSubtitle",
-          "outputModes": ["complete"]
+          "outputModes": [
+            "complete"
+          ]
         }
       },
       "settings": [
@@ -89,7 +106,9 @@
           "defaultValue": 0,
           "min": 0,
           "max": 2,
-          "visibleForCapabilities": ["translate"],
+          "visibleForCapabilities": [
+            "translate"
+          ],
           "labelI18n": {
             "zh": "翻译采样温度（推理模式 none 时生效）",
             "en": "Translation temperature (when reasoning is none)",
@@ -190,7 +209,9 @@
         "transcribe": {
           "handler": "transcribe",
           "timestamps": false,
-          "outputModes": ["complete"]
+          "outputModes": [
+            "complete"
+          ]
         }
       },
       "settings": [
@@ -240,7 +261,9 @@
       "capabilities": {
         "synthesizeSpeech": {
           "handler": "synthesizeSpeech",
-          "outputModes": ["complete"]
+          "outputModes": [
+            "complete"
+          ]
         }
       },
       "settings": [
@@ -267,7 +290,9 @@
           "type": "select",
           "defaultValue": "marin",
           "required": true,
-          "visibleForCapabilities": ["synthesizeSpeech"],
+          "visibleForCapabilities": [
+            "synthesizeSpeech"
+          ],
           "options": [
             {
               "value": "alloy",
@@ -360,15 +385,19 @@
       "id": "vision",
       "name": "图片全文识别",
       "implementation": {
-        "kind": "script",
-        "entry": "services/vision.js"
+        "kind": "declarative",
+        "entry": "services/vision.json"
       },
       "capabilities": {
         "parseImage": {
           "handler": "parseImage",
           "coordinates": false,
-          "outputModes": ["complete", "stream"],
-          "inputModalities": ["image"],
+          "outputModes": [
+            "complete"
+          ],
+          "inputModalities": [
+            "image"
+          ],
           "includesTranslation": true,
           "includesLayout": true
         }

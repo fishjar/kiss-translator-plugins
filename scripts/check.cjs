@@ -4,12 +4,12 @@ const path = require("node:path");
 async function check(target) {
   const {
     readPackageDirectory,
-    readPackageZip,
+    readPackageJson,
     validatePackageFiles,
   } = require("./package-files.cjs");
   const files = fs.statSync(target).isDirectory()
     ? readPackageDirectory(target)
-    : readPackageZip(new Uint8Array(fs.readFileSync(target)));
+    : readPackageJson(new Uint8Array(fs.readFileSync(target)));
   const manifest = validatePackageFiles(files);
   return {
     id: manifest.id,

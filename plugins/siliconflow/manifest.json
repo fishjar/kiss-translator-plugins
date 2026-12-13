@@ -4,9 +4,9 @@
   "nameI18n": {
     "en": "SiliconFlow"
   },
-  "version": "1.1.9",
+  "version": "1.2.0",
   "freeTier": "some-models",
-  "apiVersion": 1,
+  "apiVersion": 3,
   "icon": "assets/logo.png",
   "description": "硅基流动：对话、翻译、字幕断句与 AI 词典、Qwen 和星辰语音识别，以及 PaddleOCR 和 DeepSeek OCR 图片全文识别。",
   "descriptionI18n": {
@@ -197,13 +197,16 @@
         "ru": "Транскрипция (Qwen)"
       },
       "implementation": {
-        "kind": "script",
-        "entry": "services/transcribe.js"
+        "kind": "declarative",
+        "entry": "services/transcribe.json"
       },
       "capabilities": {
         "transcribe": {
           "handler": "transcribe",
           "timestamps": false,
+          "inputModalities": [
+            "audio"
+          ],
           "outputModes": [
             "complete"
           ]
@@ -250,13 +253,16 @@
         "ru": "Транскрипция (XingChen)"
       },
       "implementation": {
-        "kind": "script",
-        "entry": "services/transcribe.js"
+        "kind": "declarative",
+        "entry": "services/xingchen-transcribe.json"
       },
       "capabilities": {
         "transcribe": {
           "handler": "transcribe",
           "timestamps": true,
+          "inputModalities": [
+            "audio"
+          ],
           "outputModes": [
             "complete"
           ]
@@ -424,8 +430,8 @@
         "ru": "Распознавание текста на изображении (DeepSeek OCR)"
       },
       "implementation": {
-        "kind": "script",
-        "entry": "services/deepseek-ocr.js"
+        "kind": "declarative",
+        "entry": "services/deepseek-ocr.json"
       },
       "capabilities": {
         "parseImage": {

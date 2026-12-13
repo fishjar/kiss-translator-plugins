@@ -11,8 +11,8 @@
     "vi": "PaddleOCR",
     "ru": "PaddleOCR"
   },
-  "version": "1.0.3",
-  "apiVersion": 1,
+  "version": "1.1.0",
+  "apiVersion": 3,
   "icon": "assets/logo.png",
   "description": "PaddleOCR 官方异步 API：PP-OCR 文字识别（含文字行坐标）与 PP-StructureV3 / PaddleOCR-VL 文档解析。",
   "descriptionI18n": {
@@ -118,8 +118,8 @@
         "ru": "Распознавание текста"
       },
       "implementation": {
-        "kind": "script",
-        "entry": "services/paddleocr.js"
+        "kind": "declarative",
+        "entry": "services/text-ocr.json"
       },
       "capabilities": {
         "recognizeText": {
@@ -180,8 +180,8 @@
         "ru": "Разбор документов"
       },
       "implementation": {
-        "kind": "script",
-        "entry": "services/paddleocr.js"
+        "kind": "declarative",
+        "entry": "services/doc-parsing.json"
       },
       "capabilities": {
         "parseImage": {

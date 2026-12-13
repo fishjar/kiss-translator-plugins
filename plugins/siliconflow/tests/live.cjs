@@ -3,7 +3,7 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 const { load } = require("../../../tests/support/host.cjs");
 const { buildPackage } = require("../../../scripts/build.cjs");
-const { readProviderPackage } = load("providers/package.js");
+const { parseProviderJson } = load("providers/package.js");
 const { createServiceInstance, projectInstanceConfig } = load(
   "providers/instances.js",
 );
@@ -22,8 +22,8 @@ if (!key || !process.argv[2])
     "Provide SILICONFLOW_API_KEY and the directory containing speech.wav and ocr.png.",
   );
 const assetDir = path.resolve(process.argv[2]);
-const pack = readProviderPackage(
-  new Uint8Array(buildPackage(path.resolve(__dirname, "..")).bytes),
+const pack = parseProviderJson(
+  buildPackage(path.resolve(__dirname, "..")).bytes,
 );
 const results = [];
 const redact = (text) =>
@@ -77,7 +77,6 @@ async function invoke(serviceId, capability, input, streaming = false, model) {
     }),
     runners: {
       declarative: runDeclarative,
-      script: require("../../../tests/support/script-runner.cjs"),
     },
   });
   const call = registry.invoke(instance.apiSlug, capability, input, {

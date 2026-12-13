@@ -21,7 +21,107 @@ function validRuleUrlPath(path) {
     return false;
   }
 }
-module.exports = function validateRules(rules, fields) {
+// 集中维护与宿主 protocolCapabilities 对齐的声明式协议能力矩阵，供全量 handler 校验与能力特性校验复用
+const PROTOCOL_CAPABILITIES = Object.freeze({
+  chat: {
+    protocol: "openai-chat-completions",
+    stream: true,
+    modalities: ["text", "image", "audio"],
+  },
+  translate: {
+    protocol: "openai-chat-completions",
+    protocols: ["openai-chat-completions", "dashscope-mt-uni"],
+    stream: true,
+    modalities: ["text"],
+    batch: true,
+    protocolOverrides: {
+      "dashscope-mt-uni": { stream: false },
+    },
+  },
+  summarize: {
+    protocol: "openai-chat-completions",
+    stream: true,
+    modalities: ["text"],
+  },
+  dictionary: {
+    protocol: "openai-chat-completions",
+    stream: true,
+    modalities: ["text"],
+  },
+  detectLanguage: { protocol: "openai-chat-completions", modalities: ["text"] },
+  suggest: { protocol: "openai-chat-completions", modalities: ["text"] },
+  segmentSubtitle: {
+    protocol: "openai-chat-completions",
+    modalities: ["text"],
+  },
+  evaluate: { protocol: "openai-chat-completions", modalities: ["text"] },
+  recognizeText: {
+    protocol: "openai-chat-completions",
+    protocols: ["openai-chat-completions", "paddleocr-async-v2"],
+    modalities: ["image"],
+    coordinates: true,
+  },
+  parseImage: {
+    protocol: "openai-chat-completions",
+    protocols: [
+      "openai-chat-completions",
+      "dashscope-omni-vision",
+      "paddleocr-async-v2",
+    ],
+    modalities: ["image"],
+    coordinates: true,
+    protocolOverrides: {
+      "dashscope-omni-vision": { coordinates: false },
+    },
+  },
+  analyzeLayout: {
+    protocol: "openai-chat-completions",
+    modalities: ["image"],
+    coordinates: true,
+  },
+  transcribe: {
+    protocol: "openai-audio-transcriptions",
+    protocols: [
+      "openai-audio-transcriptions",
+      "openai-audio-transcriptions-json",
+      "dashscope-multimodal-asr",
+      "dashscope-omni-transcribe",
+    ],
+    modalities: ["audio"],
+    timestamps: true,
+    protocolOverrides: {
+      "dashscope-omni-transcribe": { timestamps: false },
+    },
+  },
+  synthesizeSpeech: { protocol: "openai-audio-speech", modalities: ["text"] },
+});
+
+const ALLOWED_PROTOCOLS = Object.freeze(
+  Object.fromEntries(
+    Object.entries(PROTOCOL_CAPABILITIES).map(([task, cap]) => [
+      task,
+      cap.protocols || [cap.protocol],
+    ]),
+  ),
+);
+
+function getProtocolCapabilities(task, protocol) {
+  if (typeof task !== "string" || !Object.hasOwn(PROTOCOL_CAPABILITIES, task))
+    return undefined;
+  const base = PROTOCOL_CAPABILITIES[task];
+  const override = protocol ? base.protocolOverrides?.[protocol] : undefined;
+  return override ? { ...base, ...override } : base;
+}
+
+function isAllowedProtocolTask(task, protocol) {
+  return (
+    typeof task === "string" &&
+    Object.hasOwn(ALLOWED_PROTOCOLS, task) &&
+    ALLOWED_PROTOCOLS[task].includes(protocol)
+  );
+}
+
+function validateRules(rules, fields) {
   const fail = (valid, message) => {
     if (!valid)
       throw Object.assign(new Error(message), { code: "INVALID_PACKAGE" });
@@ -102,24 +202,41 @@ module.exports = function validateRules(rules, fields) {
           object(condition) &&
           keys.every((key) => ["$if", "then", "else"].includes(key)) &&
           Object.keys(condition).every((key) =>
-            ["$ref", "equals"].includes(key),
+            ["$ref", "equals", "in", "startsWith", "caseInsensitive"].includes(
+              key,
+            ),
           ),
         "Invalid condition",
       );
       const field = fields.find(
         (field) => `config.${field.key}` === condition.$ref,
       );
-      fail(
-        field &&
-          !secret(field.key) &&
-          (Object.hasOwn(condition, "equals")
-            ? field.type === "select" &&
-              (field.options || []).some(
-                (option) => option.value === condition.equals,
-              )
-            : field.type === "boolean"),
-        "Invalid condition setting",
+      const operators = ["equals", "in", "startsWith"].filter((op) =>
+        Object.hasOwn(condition, op),
       );
+      fail(operators.length <= 1, "Invalid condition matcher");
+      fail(
+        condition.caseInsensitive === undefined ||
+          typeof condition.caseInsensitive === "boolean",
+        "Invalid caseInsensitive flag",
+      );
+      const isNonEmptyStrings = (arr) =>
+        Array.isArray(arr) &&
+        arr.length > 0 &&
+        arr.length <= 64 &&
+        arr.every((item) => typeof item === "string" && item.length > 0);
+      const matcherValid =
+        operators.length === 0
+          ? field?.type === "boolean"
+          : operators[0] === "equals"
+            ? (field?.type === "select" &&
+                (field.options || []).some(
+                  (option) => option.value === condition.equals,
+                )) ||
+              (field?.type === "text" && typeof condition.equals === "string")
+            : ["text", "select"].includes(field?.type) &&
+              isNonEmptyStrings(condition[operators[0]]);
+      fail(field && !secret(field.key) && matcherValid, "Invalid condition setting");
       fail(
         Object.hasOwn(value, "then") || Object.hasOwn(value, "else"),
         "Missing condition branch",
@@ -173,17 +290,71 @@ module.exports = function validateRules(rules, fields) {
       node(rule.request, "http");
       node(rule.response.map, "response");
     } else {
+      // 全量校验所有 protocol handler（包含未被 capability 引用的 handler），与宿主 parseProviderJson 保持一致
+      fail(
+        isAllowedProtocolTask(rule.task, rule.protocol),
+        "Unsupported protocol or task",
+      );
       fail(object(rule.request), "Invalid protocol request");
+      if (rule.options !== undefined) {
+        fail(
+          object(rule.options) &&
+            Object.keys(rule.options).every((key) =>
+              [
+                "imageOrder",
+                "resultFormat",
+                "responseFormat",
+                "includeLanguage",
+                "includeTimestampGranularities",
+              ].includes(key),
+            ),
+          "Invalid protocol options",
+        );
+        fail(
+          rule.options.imageOrder === undefined ||
+            ["before-text", "after-text"].includes(rule.options.imageOrder),
+          "Invalid imageOrder option",
+        );
+        fail(
+          rule.options.resultFormat === undefined ||
+            ["text", "markdown"].includes(rule.options.resultFormat),
+          "Invalid resultFormat option",
+        );
+        fail(
+          rule.options.responseFormat === undefined ||
+            ["default", "json", "verbose_json", "omit"].includes(
+              rule.options.responseFormat,
+            ),
+          "Invalid responseFormat option",
+        );
+        fail(
+          rule.options.includeLanguage === undefined ||
+            typeof rule.options.includeLanguage === "boolean",
+          "Invalid includeLanguage option",
+        );
+        fail(
+          rule.options.includeTimestampGranularities === undefined ||
+            typeof rule.options.includeTimestampGranularities === "boolean",
+          "Invalid includeTimestampGranularities option",
+        );
+      }
       node(rule.request.baseUrl, "protocol");
       node(rule.request.model, "protocol");
-      fail(
-        rule.request.auth?.type === "bearer" &&
-          object(rule.request.auth.secret) &&
-          Object.keys(rule.request.auth.secret).length === 1 &&
-          secret(rule.request.auth.secret.$secret),
-        "Invalid protocol auth",
-      );
+      if (rule.request.auth !== undefined) {
+        fail(
+          rule.request.auth?.type === "bearer" &&
+            object(rule.request.auth.secret) &&
+            Object.keys(rule.request.auth.secret).length === 1 &&
+            secret(rule.request.auth.secret.$secret),
+          "Invalid protocol auth",
+        );
+      }
       node(rule.request.parameters, "protocol");
     }
   }
-};
+}
+validateRules.PROTOCOL_CAPABILITIES = PROTOCOL_CAPABILITIES;
+validateRules.ALLOWED_PROTOCOLS = ALLOWED_PROTOCOLS;
+validateRules.getProtocolCapabilities = getProtocolCapabilities;
+validateRules.isAllowedProtocolTask = isAllowedProtocolTask;
+module.exports = validateRules;

@@ -1,4 +1,4 @@
-> Current development contract: Plugin API 1 (numeric `apiVersion: 1`), declarative rules use `format: "http"` or `"protocol"`. The legacy release notes below are historical and do not imply compatibility with legacy contracts.
+> Current development contract: Plugin API 3 (numeric `apiVersion: 3`), pure declarative single-file JSON with `format: "http"` or `"protocol"`. The legacy release notes below are historical and do not imply compatibility with legacy contracts.
 
 # OpenRouter Official Plugin
 
@@ -12,7 +12,7 @@
 
 1.1.1: Switched to [MIT License](../../LICENSE); release ZIP includes the full license text.
 
-Version: 1.2.0. Requires KISS Translator supporting Plugin API 1.
+Version: 1.3.0. Requires KISS Translator supporting Plugin API 3.
 
 | Service | Default Model | Capabilities |
 | ------- | ------------- | ------------ |
@@ -27,7 +27,7 @@ After installing the plugin, add the required service instances under Service Co
 Default API base URL is `https://openrouter.ai/api/v1`. Configurations for each instance are saved independently; no credentials are included in the package.
 Model IDs can be modified manually, but protocol compatibility for other models and third-party services must be verified independently.
 
-`transcriptions` preconfigures `openai/whisper-large-v3-turbo` and `qwen/qwen3-asr-0.6b`, defaulting to the former. Both models share the same script, reading audio bytes through task assets and calling `/audio/transcriptions` via JSON `input_audio.data` (raw Base64, not data URL) and `input_audio.format`.
+`transcriptions` preconfigures `openai/whisper-large-v3-turbo` and `qwen/qwen3-asr-0.6b`, defaulting to the former. Both models share the same declarative protocol (`openai-audio-transcriptions-json`), with the host reading audio asset bytes and calling `/audio/transcriptions` via JSON `input_audio.data` (raw Base64, not data URL) and `input_audio.format`.
 Supports common audio MIME types for WAV, MP3, FLAC, M4A, Ogg, WebM, and AAC; format conversion is not performed in the plugin.
 Optional language hints are converted to ISO-639-1; omitted when auto-detecting.
 Transcription requests send `response_format: "verbose_json"` and `timestamp_granularities: ["segment", "word"]`. Both preconfigured models have been verified to return segment and word timestamps, so they share a single interface declaring `timestamps: true` without splitting by timestamp capabilities. The plugin retains SDK-parsed `segments`, word timestamps, and language; it does not declare streaming transcription, and does not estimate or fabricate timing.
@@ -57,15 +57,15 @@ npm test
 npm run build
 ```
 
-Outputs to `dist/openrouter/1.2.0.zip` and `dist/catalog.json`.
-The ZIP includes the Manifest, implementation files, and the repository root LICENSE. The catalog includes versions, capability summaries, download URLs, and ZIP SHA-256 hashes while retaining entries for other plugins.
-Overwriting different contents under the same version is forbidden; identical inputs produce deterministic ZIPs.
+Outputs to `dist/openrouter/1.3.0.json` and `dist/catalog-v2.json`.
+The single-file JSON inlines the Manifest, declarative rules, and icon. The catalog includes versions, capability summaries, download URLs, and JSON SHA-256 hashes while retaining entries for other plugins.
+Overwriting different contents under the same version is forbidden; identical inputs produce deterministic JSON.
 Online URLs in the catalog are published to the official repository `dist` branch; local builds do not equal publication.
-Installable over the network via KISS Translator "Service Plugins → Official Plugins", or by importing standalone ZIPs or plugin folders.
+Installable over the network via KISS Translator "Service Plugins → Official Plugins", or by importing a standalone JSON file.
 
 ## Testing
 
-Optional integration tests (`*.host.test.cjs`) use the real host ZIP loader, declarative executor, SDK, instance creation, and Sval script interpreter; HTTP and task audio assets use mock data.
+Optional integration tests (`*.host.test.cjs`) use the real host JSON parser, declarative executor, SDK, and instance creation logic; HTTP and task audio assets use mock data.
 Defaults to loading installed development dependencies and source code from an adjacent `kiss-translator` directory without modifying that project.
 If the host is in another location, set `KISS_TRANSLATOR_ROOT` to its absolute path:
 

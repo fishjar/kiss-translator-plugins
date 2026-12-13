@@ -1,4 +1,4 @@
-> 当前开发契约：插件 API 1（数字 `apiVersion: 1`），声明式规则使用 `format: "http"` 或 `"protocol"`。下方旧版发布说明为历史，不表示兼容旧契约。
+> 当前开发契约：插件 API 3（数字 `apiVersion: 3`），纯声明式单文件 JSON，规则使用 `format: "http"` 或 `"protocol"`。下方旧版发布说明为历史，不表示兼容旧契约。
 
 # OpenRouter 官方插件
 
@@ -13,7 +13,7 @@
 
 1.1.1：插件改用 [MIT License](../../LICENSE)，发布 ZIP 附带许可证全文。
 
-版本：1.2.0。需要支持插件 API 1 的 KISS Translator。
+版本：1.3.0。需要支持插件 API 3 的 KISS Translator。
 
 | 服务       | 默认模型                        | 能力                               |
 | ---------- | ------------------------------- | ---------------------------------- |
@@ -28,7 +28,7 @@
 默认 API 基础地址为 `https://openrouter.ai/api/v1`。各实例的配置独立保存；包中不包含凭据。
 模型 ID 可手动修改，但其他模型及兼容服务的协议支持需要自行验证。
 
-`transcriptions` 预置 `openai/whisper-large-v3-turbo`、`qwen/qwen3-asr-0.6b`，默认使用前者。两个模型共用同一脚本，通过任务资产读取音频字节，以 JSON `input_audio.data`（原始 Base64，非 data URL）和 `input_audio.format` 调用 `/audio/transcriptions`。
+`transcriptions` 预置 `openai/whisper-large-v3-turbo`、`qwen/qwen3-asr-0.6b`，默认使用前者。两个模型共用同一纯声明式协议（`openai-audio-transcriptions-json`），由宿主读取音频资产字节，以 JSON `input_audio.data`（原始 Base64，非 data URL）和 `input_audio.format` 调用 `/audio/transcriptions`。
 支持 WAV、MP3、FLAC、M4A、Ogg、WebM 和 AAC 的常见音频 MIME；不在插件内转换格式。
 可选语言提示转换为 ISO-639-1，自动识别时不发送语言字段。
 转写请求发送 `response_format: "verbose_json"` 和 `timestamp_granularities: ["segment", "word"]`。两个预置模型均已实测返回分段和词级时间戳，因此共用一个声明 `timestamps: true` 的接口，无需按时间戳能力拆开。插件保留 SDK 解析出的 `segments`、词时间戳和语言；不声明流式转写，不估算或伪造时间。
@@ -58,15 +58,15 @@ npm test
 npm run build
 ```
 
-输出到 `dist/openrouter/1.2.0.zip` 和 `dist/catalog.json`。
-ZIP 包含 Manifest、实现文件和根目录的 LICENSE。目录包含版本、能力摘要、下载地址及 ZIP SHA-256，并保留其他插件条目。
-同版本的不同内容禁止覆盖；相同输入生成相同 ZIP。
+输出到 `dist/openrouter/1.3.0.json` 和 `dist/catalog-v2.json`。
+单文件 JSON 内联 Manifest、声明式规则与图标。目录包含版本、能力摘要、下载地址及 JSON SHA-256，并保留其他插件条目。
+同版本的不同内容禁止覆盖；相同输入生成相同 JSON。
 目录中的线上地址约定发布至官方仓库 `dist` 分支，执行本地打包不等于已发布。
-可通过 KISS Translator 的“接口插件 → 官方插件”联网安装，或导入独立 ZIP／插件文件夹。
+可通过 KISS Translator 的“接口插件 → 官方插件”联网安装，或导入独立 JSON 文件。
 
 ## 测试
 
-可选集成测试（`*.host.test.cjs`）使用当前宿主的真实 ZIP 加载器、声明式执行器、SDK、实例创建和 Sval 脚本解释器；HTTP 和任务音频资产使用模拟数据。
+可选集成测试（`*.host.test.cjs`）使用当前宿主的真实单文件 JSON 解析器、声明式执行器、SDK 与实例创建逻辑；HTTP 和任务音频资产使用模拟数据。
 默认从相邻 `kiss-translator` 项目加载已安装的开发依赖及源码，不修改该项目。
 若宿主在其他位置，设置 `KISS_TRANSLATOR_ROOT` 为其绝对路径：
 

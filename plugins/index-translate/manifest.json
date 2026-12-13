@@ -1,9 +1,9 @@
 {
   "id": "index-translate",
   "name": "Index-Translate",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "freeTier": "free",
-  "apiVersion": 1,
+  "apiVersion": 3,
   "description": "Index-Translate：文本翻译、图片原文识别与双语解析。",
   "descriptionI18n": {
     "zh": "Index-Translate：文本翻译、图片原文识别与双语解析。",
@@ -60,8 +60,8 @@
         "ru": "Text translation"
       },
       "implementation": {
-        "kind": "script",
-        "entry": "services/translation.js"
+        "kind": "declarative",
+        "entry": "services/translation.json"
       },
       "capabilities": {
         "translate": {
@@ -188,8 +188,8 @@
         "ru": "Visual parsing"
       },
       "implementation": {
-        "kind": "script",
-        "entry": "services/vision.js"
+        "kind": "declarative",
+        "entry": "services/vision.json"
       },
       "capabilities": {
         "parseImage": {

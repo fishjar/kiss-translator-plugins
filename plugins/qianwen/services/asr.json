@@ -1,0 +1,23 @@
+{
+  "format": "protocol",
+  "handlers": {
+    "transcribe": {
+      "protocol": "dashscope-multimodal-asr",
+      "task": "transcribe",
+      "request": {
+        "baseUrl": {
+          "$ref": "config.baseUrl"
+        },
+        "model": {
+          "$ref": "config.model"
+        },
+        "auth": {
+          "type": "bearer",
+          "secret": {
+            "$secret": "apiKey"
+          }
+        }
+      }
+    }
+  }
+}
