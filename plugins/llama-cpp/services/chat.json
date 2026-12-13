@@ -1,0 +1,83 @@
+{
+  "format": "protocol",
+  "handlers": {
+    "chat": {
+      "protocol": "openai-chat-completions",
+      "task": "chat",
+      "request": {
+        "baseUrl": {
+          "$ref": "config.baseUrl"
+        },
+        "model": {
+          "$ref": "config.model"
+        },
+        "auth": {
+          "type": "bearer",
+          "secret": {
+            "$secret": "apiKey"
+          }
+        }
+      }
+    },
+    "translate": {
+      "protocol": "openai-chat-completions",
+      "task": "translate",
+      "request": {
+        "baseUrl": {
+          "$ref": "config.baseUrl"
+        },
+        "model": {
+          "$ref": "config.model"
+        },
+        "auth": {
+          "type": "bearer",
+          "secret": {
+            "$secret": "apiKey"
+          }
+        },
+        "parameters": {
+          "temperature": {
+            "$ref": "config.translationTemperature",
+            "omitIfEmpty": true
+          }
+        }
+      }
+    },
+    "dictionary": {
+      "protocol": "openai-chat-completions",
+      "task": "dictionary",
+      "request": {
+        "baseUrl": {
+          "$ref": "config.baseUrl"
+        },
+        "model": {
+          "$ref": "config.model"
+        },
+        "auth": {
+          "type": "bearer",
+          "secret": {
+            "$secret": "apiKey"
+          }
+        }
+      }
+    },
+    "segmentSubtitle": {
+      "protocol": "openai-chat-completions",
+      "task": "segmentSubtitle",
+      "request": {
+        "baseUrl": {
+          "$ref": "config.baseUrl"
+        },
+        "model": {
+          "$ref": "config.model"
+        },
+        "auth": {
+          "type": "bearer",
+          "secret": {
+            "$secret": "apiKey"
+          }
+        }
+      }
+    }
+  }
+}

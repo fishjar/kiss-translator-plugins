@@ -1,0 +1,23 @@
+{
+  "format": "protocol",
+  "handlers": {
+    "recognizeText": {
+      "protocol": "paddleocr-async-v2",
+      "task": "recognizeText",
+      "request": {
+        "baseUrl": {
+          "$ref": "config.baseUrl"
+        },
+        "model": {
+          "$ref": "config.model"
+        },
+        "auth": {
+          "type": "bearer",
+          "secret": {
+            "$secret": "apiKey"
+          }
+        }
+      }
+    }
+  }
+}

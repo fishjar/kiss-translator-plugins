@@ -1,10 +1,16 @@
-# 网络服务插件开发指南（插件 API 1）
+# 网络服务插件开发指南（纯声明式单文件 JSON · 插件 API 3）
 
 [English](plugin-development-guide.en.md) | [简体中文](plugin-development-guide.md)
 
-本文面向官方及外部插件作者，说明创建、配置、执行、调试和发布插件所需的文件与接口。基础开发无需克隆宿主；新增官方插件按第 12.5 节在本仓库开发，可选运行真实宿主 SDK 集成测试时，才需要额外准备宿主源码和依赖。
+本文面向官方及外部插件作者，说明创建、配置、执行、调试和发布**纯声明式单文件 JSON 插件**所需的文件与接口。基础开发无需克隆宿主；新增官方插件按第 12.5 节在本仓库开发，可选运行真实宿主 SDK 集成测试时，才需要额外准备宿主源码和依赖。
 
-数字 `apiVersion` 定义清单、声明式语法及 SDK 能力。宿主支持整数 1 和 2，API 2 适用于依赖结构化图片解析或脚本 Worker 计时器的插件。清单不含 manifestVersion，声明式文件不含 rulesVersion；两种规则形式通过 format 区分。
+> **MV3 合规变更说明**：为满足 Chrome Web Store Manifest V3 禁止远程托管代码与内置脚本解释器的政策，**全端宿主已彻底移除 `script` 类型插件、Sval Worker 以及 `.zip` / 文件夹导入机制**。所有官方与社区插件均须采用纯声明式（`kind: "declarative"`）单文件 JSON 分发。
+
+数字 `apiVersion` 定义清单、声明式语法及宿主内置协议能力。宿主当前支持整数 `1`、`2`、`3`：
+- `apiVersion: 1 / 2`：向下兼容既有纯声明式规则与结构化图片解析；
+- `apiVersion: 3`：适用于使用新增声明式条件算子（`in` / `startsWith`）、协议选项（`imageOrder` / `resultFormat` / `responseFormat`）、无鉴权本地服务（省略 `auth`）或新增内置固定协议驱动的插件。
+
+清单不含 `manifestVersion`，声明式规则不含 `rulesVersion`；两种规则形式通过 `format`（`protocol` / `http`）区分。
 
 当前自动测试、构建产物及真实浏览器验证边界见[插件 API 1 验收记录](plugin-api-1-acceptance.md)。
 
@@ -42,13 +48,12 @@
 
 一个服务可实现多个能力，不必为每个能力复制账号、URL 和模型配置。能力统一在服务层声明，模型目录只提供 ID 和名称，不允许模型层声明 capabilities。同一服务内的模型必须支持相同的任务与特性，包括时间戳、坐标、流式和批量；能力不一致时必须拆分服务。能力、请求、结果解析和配置一致的模型可以放在同一目录；存在实际协议、默认提示词或消息排列差异时也应拆分服务。服务名称使用“对话与翻译（LLM）”“语音识别（ASR）”“语音合成（TTS）”“图片全文识别”等功能名，不含供应商或具体模型版本；独立 OCR 适配可加模型系列区分。需要独立模型或参数的端点可拆成不同服务。宿主不会自动将 chat 当作 translate，必须分别声明和实现。
 
-| 实现方式                        | 适合情况                                            | 执行方式                         |
-| ------------------------------- | --------------------------------------------------- | -------------------------------- |
-| declarative + format:"protocol" | Chat Completions 兼容的文本聊天、翻译、图片全文识别 | 宿主负责消息、协议解析和流式事件 |
-| declarative + format:"http"     | 一次固定 HTTP 请求与固定 JSON 映射，或取得音频资产  | 宿主解析固定取值节点             |
-| script                          | 自定义协议、复杂分支、签名和特殊结果转换            | 单文件 JS 在 Sval Worker 中执行  |
+| 实现方式                        | 适合情况                                                              | 执行方式                                 |
+| ------------------------------- | --------------------------------------------------------------------- | ---------------------------------------- |
+| declarative + format:"protocol" | OpenAI 兼容协议、音频转写/合成及宿主内置固定协议（DashScope/PaddleOCR） | 宿主负责消息组装、协议解析、轮询和流式事件 |
+| declarative + format:"http"     | 一次固定 HTTP 请求与固定 JSON 映射，或取得音频资产                    | 宿主解析固定安全取值节点（无脚本求值）     |
 
-外部包不能使用 native。protocol 不是 http 的字段超集，不能在同一 handler 中混用；一个包可让不同服务分别引用 http、protocol 和 JS 文件。
+外部插件包**仅允许 `declarative`**，禁止 `native` 与已废弃的 `script` 类型。`protocol` 不是 `http` 的字段超集，不能在同一 handler 中混用；但同一插件的不同服务可以分别使用 `protocol` 与 `http` 规则。
 
 场景保存实例 ID（apiSlug），作者不生成或管理它。可用能力由“服务声明 ∩ 用户启用能力”决定，还需满足场景坐标、时间戳等要求。声明能力不代表每个界面都有对应入口。
 
@@ -56,9 +61,13 @@
 
 ## 2. 从零创建首个插件
 
-也可以从 [OpenAI 兼容外部插件 demo](https://github.com/fishjar/kiss-translator-plugins-openai-demo) 开始：该独立仓库可直接通过仓库 URL 安装，也可克隆作为开发起点，无需构建。安装与配置见 [demo README](https://github.com/fishjar/kiss-translator-plugins-openai-demo/blob/main/README.md)。改作自己的插件时，请更换插件 ID 和名称，按服务商协议调整服务适配内容，使用数字 `apiVersion: 1`，并测试所声明的能力。
+也可以从 [OpenAI 兼容外部插件 demo](https://github.com/fishjar/kiss-translator-plugins-openai-demo) 开始：该独立仓库根目录的 `manifest.json` 已内联全部声明式规则与图标 Base64，可直接通过仓库 URL 或本地导入 JSON 安装，无需构建。安装与配置见 [demo README](https://github.com/fishjar/kiss-translator-plugins-openai-demo/blob/main/README.md)。改作自己的插件时，请更换插件 ID 和名称，按服务商协议调整声明式规则，使用数字 `apiVersion: 2`（使用 API 3 新增协议/算子时设为 `3`），并测试所声明的能力。
 
-以下两个文件就是完整插件，提供文本聊天、批量翻译与流式输出。假设服务使用 Chat Completions 兼容协议，能按提示词输出带 ID 的翻译 JSON；其他协议见第 5、7 节。开发前只需准备文本编辑器、提供“接口插件”功能的扩展，以及服务地址和测试凭据；Node.js 仅用于可选自检。
+> **单文件格式说明**：
+> - **社区/独立插件**：直接将每个服务的 `rules` 内联在根目录的单个 `manifest.json` 中（`implementation: { kind: "declarative", rules: { ... } }`），图标可直接内联 Base64 对象 `{ data, mimeType }`，单文件即可通过 GitHub URL、HTTPS JSON 链接或本地「导入 JSON」安装。
+> - **本官方插件仓库**：源码目录下仍可将大段规则拆分在 `services/*.json`、图标放在 `assets/logo.png` 以方便维护，由 `npm run build` 自动内联合成为单文件 `dist/<id>/<version>.json`。
+
+以下示例演示在官方仓库中按目录拆分组织一个纯声明式插件（社区仓库直接将 `services/text.json` 的内容填入 `implementation.rules` 即可）：
 
 ### 2.1 目录
 
@@ -904,9 +913,11 @@ type SpeakResult = { status: "ended" | "interrupted" };
 
 text 非空白，speed 正有限。合成返回真实资产且两个 mimeType 一致；speak 是完成播放，外部 SDK 无本机播放，网络 TTS 通常实现 synthesizeSpeech，不仅生成音频就声称 ended。
 
-## 7. JavaScript 与 ctx SDK
+## 7. JavaScript 与 ctx SDK（已废弃，仅历史归档）
 
-### 7.1 完整文本实现
+> **⚠️ 已废弃**：为满足 Chrome Web Store Manifest V3 合规要求，全端宿主已彻底移除 `script` 插件执行器与 Sval Worker。新插件及官方插件均**禁止使用 `kind: "script"`**，必须使用第 4、5 节及文末 API 3 的纯声明式方案；若需对接全新非标准多步协议，请在宿主 `src/providers/protocols/` 中新增静态内置固定协议驱动。本节剩余内容仅作历史参考保留。
+
+### 7.1 历史示例（不再支持执行）
 
 第 2 节 implementation 改为 `{"kind":"script","entry":"services/text.js"}`，两项 outputModes 改 ["complete"]，使用完整脚本：
 
@@ -1432,49 +1443,47 @@ VLM 预设采用各模型的任务指令，参考 [DeepSeek-OCR 官方示例](ht
 
 ### 12.1 来源
 
-| 来源        | 准备                           | 更新                         |
-| ----------- | ------------------------------ | ---------------------------- |
-| 官方目录    | CI 发布的目录与独立版本化 ZIP  | 从远程目录读取版本及 SHA-256 |
-| 文件夹      | 选中根部有 manifest.json       | 选择更新文件夹或 ZIP         |
-| 本地 ZIP    | ZIP 根部有 manifest.json       | 选择更新 ZIP 或文件夹        |
-| HTTPS ZIP   | 直连、无需鉴权/重定向          | 记录地址检查                 |
-| 公开 GitHub | 仓库根部 Manifest 和可执行文件 | 查默认分支、确定 SHA 归档    |
+| 来源        | 准备                                                       | 更新                               |
+| ----------- | ---------------------------------------------------------- | ---------------------------------- |
+| 官方目录    | CI 发布的 `schemaVersion: 2` 目录与独立版本化 `.json` 文件 | 从远程目录读取版本及 SHA-256       |
+| 本地 JSON   | 单个纯声明式 `manifest.json`（内联 `rules` 与可选图标）    | 选择新版 JSON                      |
+| HTTPS JSON  | 直连、无需鉴权/重定向的单文件 JSON 地址                    | 记录地址检查                       |
+| 公开 GitHub | 仓库默认分支根目录直接提供单文件纯声明式 `manifest.json`   | 直接读取 `HEAD/manifest.json` 更新 |
 
-GitHub 使用项目根地址，例如 https://github.com/owner/repo，支持末尾 / 或 .git，不支持 tree/blob、子目录、私有仓库或令牌。安装器不运行 npm 或构建，仅提供 TypeScript 源码不足以执行。归档只去掉一层包装目录，不搜索子项目，应避免大型开发依赖进入归档。
+GitHub 使用项目根地址，例如 `https://github.com/owner/repo`，支持末尾 `/` 或 `.git`，不支持 `tree`/`blob`、子目录、私有仓库或令牌。宿主直接映射为 `https://raw.githubusercontent.com/<owner>/<repo>/HEAD/manifest.json` 读取纯声明式 JSON，**不再下载 `.zip` 或 GitHub 归档**。
 
-文件夹导入仅保存当次快照，不保存本机路径或目录句柄，也不监听文件变化。HTTPS 下载默认有 60 秒全程期限，读取和校验期间可取消，取消后不保存模板或索引。
+HTTPS 下载默认有 60 秒全程期限，读取和校验期间可取消，取消后不保存模板或索引。
 
 ### 12.2 网络范围、同步和卸载
 
 插件无需人工授权，配置完成即可使用。插件列表展示固定网络地址，API 基础地址在服务配置中编辑，实际请求受每个服务快照的声明范围限制。普通配置编辑只影响新任务；停用或删除服务会中止该实例在各页面的活动任务。
 
-模板和图标保存在本机，索引和实例按宿主设置机制同步，有效服务快照同步到新设备后无需额外授权。缺失模板影响添加新实例和预览，不影响已有快照执行。GitHub 恢复使用记录的 SHA，不等于更新到最新版本；本地来源缺失时重新选择文件或目录。
+模板和图标保存在本机，索引和实例按宿主设置机制同步，有效服务快照同步到新设备后无需额外授权。缺失模板影响添加新实例和预览，不影响已有纯声明式快照执行。本地 JSON 来源缺失时重新导入对应的单文件 JSON 即可。
 
 卸载移除模板与同步索引，保留实例与配置。需要停止插件执行时，应停用或删除对应服务实例。
 
 ### 12.3 升级
 
-1. 稳定 plugin/service ID，改内容提高三段 version。
-2. 同版本同指纹无需更新，同版本改内容/降级拒绝；指纹为规范化执行内容，无压缩/GitHub 外层影响。
+1. 稳定 `plugin` / `service` ID，改内容提高三段 `version`。
+2. 同版本同指纹无需更新，同版本改内容/降级拒绝；指纹为规范化执行内容。
 3. 确认“更新插件”；原确认界面展示新旧版本与来源，以及网络地址、端点字段、服务和能力的增删。缺少旧模板时明确标记无法完整比较。现有实例保持原快照。
-4. 更新模板不动旧实例，旧测试仍旧实现。
+4. 更新模板不动旧实例；对于老用户遗留的 `script` 实例，更新为新版纯声明式模板后，点击「升级服务实例」即可无损保留原有 API Key、模型与场景绑定。
 5. 旧实例升级入口先展示字段类型、秘密属性、必填/范围约束、模型目录与默认提示词变化，并列出无法复制的配置。提示词可展开，已知密钥值脱敏。创建新版时只复制兼容字段/仍支持启用能力，新能力不自动启用。
 6. 保存配置并测试新版，预览选择引用替换，保留旧实例。
 
-字段类型或秘密属性变化时，不保证旧值兼容。删除或修改 service ID 会失去常规升级对应关系；SDK 没有任意配置迁移脚本入口。
+字段类型或秘密属性变化时，不保证旧值兼容。删除或修改 `service` ID 会失去常规升级对应关系。
 
 ### 12.4 发布
 
-发布包包含 Manifest、引用入口、资源、图标及 MIT LICENSE，不包含凭据、个人配置、node_modules、构建缓存或本机路径。README 说明协议、能力、配置和版本变化。先完成本地实际调用，再制作 ZIP；GitHub 分发需要验证项目根 URL 的安装与更新。不同协议的服务应分别说明所需基础地址。
+单文件发布 JSON 内联 `manifest`、声明式 `rules`、可选 `resources` 与 Base64 `icon`（≤ 256 KiB，全包 ≤ 2 MiB），不包含凭据、个人配置、`.js` 脚本、`node_modules` 或构建缓存。README 说明协议、能力、配置和版本变化。社区仓库请验证项目根 URL 与直接导入 `manifest.json` 均可正常安装与更新。
 
 ### 12.5 在本仓库新增官方插件
 
 官方插件由简约翻译维护，与外部插件在宿主页上下分列展示，无需切换 Tab。列表只加载元数据，不自动安装；官方和外部插件均需点击联网安装。官方身份表示由本项目维护，不代表服务商背书。
 
-1. 在 `plugins/<plugin-id>/` 创建 `manifest.json`、`services/` 和 `README.md`，初始版本一般为 `1.0.0`。文件夹名与稳定插件 ID 保持一致；一个目录对应一个独立安装包。教学样例放 `examples/`，不进入官方目录。
-2. 按模型和端点划分服务，声明真实能力；优先使用规则 protocol，固定单次 HTTP 映射用 http，文件名处理、消息排列或结果转换需要逻辑时用 script。模型目录、默认提示词及中英文名称/字段说明随插件维护，不需要修改宿主公共接口。
-3. 在 `plugins/<plugin-id>/tests/` 添加独立的 `*.test.cjs` 适配测试，使用 SDK 测试替身验证供应商参数、消息排列、资产转换和错误处理。可参考 [SiliconFlow 测试](../plugins/siliconflow/tests/siliconflow.test.cjs)。需要真实宿主 SDK 的测试命名为 `*.host.test.cjs`，由可选 `npm run test:host` 执行；不能让默认测试间接导入宿主源码。独立单元测试不证明 SDK 或浏览器行为。
-4. 在仓库根目录执行基础检查与打包：
+1. 在 `plugins/<plugin-id>/` 创建 `manifest.json`、`services/*.json` 和 `README.md`，初始版本一般为 `1.0.0`。文件夹名与稳定插件 ID 保持一致；一个目录对应一个独立发布 JSON。教学样例放 `examples/`，不进入官方目录。
+2. 按模型和端点划分服务，声明真实能力；优先使用声明式 `protocol`，固定单次 HTTP 映射用 `http`，禁止添加 `.js` 脚本实现。如需新增非标准协议驱动，请在宿主 `src/providers/protocols/` 中静态实现并登记协议名。
+3. 在仓库根目录执行基础检查与打包：
 
    ```sh
    npm ci
@@ -1483,20 +1492,18 @@ GitHub 使用项目根地址，例如 https://github.com/owner/repo，支持末�
    npm run build
    ```
 
-   仅需 Node.js 22 和本仓库依赖。`npm test` 自动运行根目录打包回归和插件 `*.test.cjs` 适配测试，排除 `*.host.test.cjs`；真实厂家测试单独显式执行。打包、默认测试和 CI 不读取或下载宿主源码。
+   仅需 Node.js 22 和本仓库依赖。打包、默认测试和 CI 不读取或下载宿主源码。
+4. 核对 `dist/<plugin-id>/<version>.json`、`dist/<plugin-id>/<version>.icon.png` 与 `dist/catalog-v2.json`（`schemaVersion: 2`）。构建脚本自动扫描 `plugins/`，将 Manifest、声明式规则、资源与图标内联合成为单文件 JSON，并生成目录项与 JSON SHA-256；README 和测试文件不进入发布产物。
+5. 修改已发布包内容必须递增该插件 Manifest 三段版本，禁止覆盖旧版本或降级；本地 `dist/` 被忽略，不提交生成物。
+6. 合并到 `main` 后，[现有 Actions](../.github/workflows/publish.yml) 自动执行校验、测试与构建，将 `dist/` 原子发布到 `dist` 分支，并将更新后的 `.json` 发布到 GitHub Releases。PR 只校验、不发布。
 
-5. 如需额外验证宿主 SDK，设置 `KISS_TRANSLATOR_ROOT` 并运行 `npm run test:host`；这不是发布门槛。公共宿主加载器与 Sval 适配器位于 `tests/support/`，供应商样例留在各插件目录。导入 ZIP 或单插件文件夹进行扩展验收；有凭据时逐服务发出最小真实请求，无凭据时注明未实测。不要把密钥写入源码、日志或发布包。分别记录独立测试、宿主集成、真实厂家调用与浏览器验收。
-6. 核对 `dist/<plugin-id>/<version>.zip` 与 `dist/catalog.json`。构建脚本自动扫描 `plugins/`，打包 Manifest 引用的实现、资源、图标以及根目录 MIT LICENSE，并生成目录项和 ZIP SHA-256，无需手填目录或哈希；README 和测试文件不进入安装包。
-7. 修改已发布包内容必须递增该插件 Manifest 三段版本，禁止覆盖旧版本或降级。现有构建使用固定文件顺序和 ZIP 时间戳，保留该可复现行为；本地 `dist/` 被忽略，不提交生成物。
-8. 合并到 `main` 后，[现有 Actions](../.github/workflows/publish.yml)执行统一校验、打包回归、独立适配测试和构建，恢复历史安装包并发布到 `dist` 分支；PR 只校验、不发布。发布后读取[公开目录](https://raw.githubusercontent.com/fishjar/kiss-translator-plugins/dist/catalog.json)，下载新 ZIP 并核对 SHA-256，同时检查安装包 ID、版本和可安装性。
+**校验值以 CI 发布的目录和实际 `.json` 为准。** 宿主动态读取官方目录并验证单文件 JSON 与 SHA-256，不在宿主源码中保存真实发布包、目录快照或发布哈希。
 
-**校验值以 CI 发布的目录和实际 ZIP 为准。** 宿主动态读取官方目录并验证 ZIP，不在宿主源码中保存真实发布包、目录快照或发布哈希；新增和更新兼容现有 SDK 的插件不需要同步修改或发布宿主。客户端可缓存目录并保存已安装包的校验信息，用于恢复时校验。
-
-官方仓库包含多个插件，不能把仓库根地址当作单插件安装地址。通过官方目录安装或使用独立 ZIP；开发中可选中单个 `plugins/<plugin-id>/` 文件夹导入。更新模板仍不改变既有服务实例。
+官方仓库包含多个插件，不能把仓库根地址当作单插件安装地址。通过官方目录安装或导入构建产出的单文件 `dist/<plugin-id>/<version>.json`。更新模板仍不改变既有服务实例。
 
 ### 12.6 外部插件发现
 
-外部作者可为公开 GitHub 仓库添加 `kiss-translator-plugin` Topic，供宿主自动发现；Topic 不代表官方审核。一个外部仓库对应一个插件，默认分支根目录必须包含 `manifest.json` 及可执行实现。没有 Topic 的插件仍可通过仓库地址、HTTPS ZIP、ZIP 文件或文件夹导入。
+外部作者可为公开 GitHub 仓库添加 `kiss-translator-plugin` Topic，供宿主自动发现；Topic 不代表官方审核。一个外部仓库对应一个插件，默认分支根目录必须包含单文件纯声明式 `manifest.json`（所有服务为 `kind: "declarative"` 且内联 `rules`，不含 `.js` 脚本）。没有 Topic 的插件仍可通过仓库根地址、HTTPS JSON 链接或本地 JSON 文件导入。
 
 ## 13. 调试与故障排查
 
@@ -1682,4 +1689,23 @@ SDK 消息构造器省略空文本消息，不影响有效图片、音频。原�
 
 图片／截图场景优先使用有效译文，只对缺少译文且有原文的内容调用所选文本翻译服务。仅识别不补译。提示词决定输出，声明不自动执行任务。模型输出质量需实际验证；首版不提供未经验证的布局预设。
 
-依赖这些能力的包声明 `apiVersion: 2`，在支持 API 2 的宿主可用后上线。脚本 Worker 提供有界的单次 `setTimeout` 和 `clearTimeout`，适用于云端任务轮询。开发时用 `KISS_TRANSLATOR_ROOT` 指向兼容宿主源码，再运行 `npm run test:host`。
+依赖这些能力的包声明 `apiVersion: 2`，在支持 API 2 的宿主可用后上线。
+
+## 纯声明式单文件 JSON 与内置协议扩展（插件 API 3）
+
+为全面满足 Chrome Web Store MV3 政策，自 `apiVersion: 3` 起插件生态全端统一为**纯声明式单文件 JSON**，宿主新增以下安全声明式能力（无 `eval`、无任意正则、无外部脚本）：
+
+1. **安全条件匹配增强（`$if`）**：
+   - 支持 `in: string[]`（精确值白名单，≤ 64 项）、`startsWith: string[]`（固定前缀白名单，≤ 64 项）及 `caseInsensitive: boolean`，允许引用非密钥 `text` / `select` 字段（如 `config.model`），用于按模型 ID 分配思考/采样参数（参考 `plugins/kimi/`）。
+2. **协议级固定选项（`rule.options`）**：
+   - `imageOrder: "before-text" | "after-text"`：控制视觉消息中图片与文本提示词的先后顺序（如 DeepSeek-OCR 需图片前置）；
+   - `resultFormat: "text" | "markdown"`：指定非坐标视觉任务的返回格式；
+   - `responseFormat: "default" | "json" | "verbose_json" | "omit"`：控制音频转写请求的 `response_format` 字段。
+3. **无鉴权本地服务**：
+   - `protocol` 规则的 `request.auth` 允许省略（参考 `plugins/index-translate/`）。
+4. **新增宿主内置固定协议驱动**：
+   - `openai-audio-transcriptions-json`（`transcribe`）：以 JSON `input_audio` Base64 请求 `audio/transcriptions`（如 OpenRouter）；
+   - `dashscope-multimodal-asr`（`transcribe`）：通义千问 DashScope 音频转写与 SSE 累积帧时间戳对齐；
+   - `dashscope-omni-transcribe` / `dashscope-omni-vision`（`transcribe` / `parseImage`）：通义千问 Omni 流式多模态转写与视觉解析；
+   - `dashscope-mt-uni`（`translate`）：通义千问 `qwen-mt-uni` 专用翻译接口；
+   - `paddleocr-async-v2`（`recognizeText` / `parseImage`）：PaddleOCR 异步任务提交、轮询与 JSONL 版面解析。

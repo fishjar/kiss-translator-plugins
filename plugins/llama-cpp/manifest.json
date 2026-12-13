@@ -1,8 +1,8 @@
 {
   "id": "llama-cpp",
   "name": "LLaMA.cpp",
-  "version": "1.0.0",
-  "apiVersion": 1,
+  "version": "1.1.0",
+  "apiVersion": 2,
   "icon": "assets/logo.png",
   "description": "LLaMA.cpp：对话、翻译、AI 词典、字幕断句和图片全文识别。",
   "permissions": {
@@ -40,8 +40,8 @@
       "id": "chat-completions",
       "name": "对话与翻译（LLM）",
       "implementation": {
-        "kind": "script",
-        "entry": "services/chat.js"
+        "kind": "declarative",
+        "entry": "services/chat.json"
       },
       "capabilities": {
         "chat": {
@@ -191,8 +191,8 @@
       "id": "vision",
       "name": "图片全文识别",
       "implementation": {
-        "kind": "script",
-        "entry": "services/vision.js"
+        "kind": "declarative",
+        "entry": "services/vision.json"
       },
       "capabilities": {
         "parseImage": {

@@ -90,10 +90,10 @@ test("Index: single-item text translation uses the host protocol and stable IDs"
   assert.deepEqual(result.items, [{ id: "source", text: "你好" }]);
 });
 
-test("vision packages keep their API 1 manifest compatible with plain image prompts", () => {
+test("vision packages keep their manifest compatible with plain image prompts", () => {
   for (const plugin of ["index-translate", "openai-compatible-bundle"]) {
     const manifest = require(`../../${plugin}/manifest.json`);
-    assert.equal(manifest.apiVersion, 1);
+    assert.ok([1, 2, 3].includes(manifest.apiVersion));
     const vision = manifest.services.find((item) => item.id === "vision");
     assert.equal(vision.defaultPrompts.vlm[0].id, "plain-text");
     assert.ok(vision.defaultPrompts.vlm.every((prompt) => !prompt.protocol));

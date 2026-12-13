@@ -87,10 +87,12 @@ function fixture(format = "http") {
   return { manifest, rules, rule, reference, check };
 }
 
-test("publisher requires numeric API 1 or 2 and rejects removed version fields", () => {
+test("publisher requires numeric API 1, 2 or 3 and rejects removed version fields", () => {
   const f = fixture();
   assert.doesNotThrow(f.check);
   f.manifest.apiVersion = 2;
+  assert.doesNotThrow(f.check);
+  f.manifest.apiVersion = 3;
   assert.doesNotThrow(f.check);
   for (const apiVersion of [
     undefined,
@@ -101,7 +103,7 @@ test("publisher requires numeric API 1 or 2 and rejects removed version fields",
     0,
     -1,
     1.5,
-    3,
+    4,
     Number.MAX_SAFE_INTEGER + 1,
   ]) {
     f.manifest.apiVersion = apiVersion;
@@ -189,6 +191,57 @@ test("publisher restricts image features to boolean parseImage declarations", ()
     files[manifest.icon] = fs.readFileSync(path.join(__dirname, "../plugins/index-translate", manifest.icon));
     assert.throws(() => validatePackageFiles(files), /Invalid image feature/);
   }
+});
+
+test("publisher enforces protocol-specific capability restrictions matching host", () => {
+  const fs = require("node:fs"),
+    path = require("node:path");
+  const qianwenDir = path.join(__dirname, "../plugins/qianwen");
+  const original = JSON.parse(
+    fs.readFileSync(path.join(qianwenDir, "manifest.json"), "utf8"),
+  );
+  const loadFiles = (manifest) => {
+    const files = { "manifest.json": Buffer.from(JSON.stringify(manifest)) };
+    for (const s of manifest.services) {
+      files[s.implementation.entry] = fs.readFileSync(
+        path.join(qianwenDir, s.implementation.entry),
+      );
+    }
+    if (manifest.icon) {
+      files[manifest.icon] = fs.readFileSync(path.join(qianwenDir, manifest.icon));
+    }
+    return files;
+  };
+
+  // 1. dashscope-mt-uni 禁止声明 stream
+  const mtStream = JSON.parse(JSON.stringify(original));
+  mtStream.services
+    .find((s) => s.id === "mt-uni")
+    .capabilities.translate.outputModes = ["complete", "stream"];
+  assert.throws(
+    () => validatePackageFiles(loadFiles(mtStream)),
+    /Unsupported protocol capability features \(stream\).*dashscope-mt-uni/,
+  );
+
+  // 2. dashscope-omni-transcribe 禁止声明 timestamps
+  const omniTs = JSON.parse(JSON.stringify(original));
+  omniTs.services
+    .find((s) => s.id === "omni")
+    .capabilities.transcribe.timestamps = true;
+  assert.throws(
+    () => validatePackageFiles(loadFiles(omniTs)),
+    /Unsupported protocol capability features \(timestamps\).*dashscope-omni-transcribe/,
+  );
+
+  // 3. dashscope-omni-vision 禁止声明 coordinates
+  const omniCoord = JSON.parse(JSON.stringify(original));
+  omniCoord.services
+    .find((s) => s.id === "omni")
+    .capabilities.parseImage.coordinates = true;
+  assert.throws(
+    () => validatePackageFiles(loadFiles(omniCoord)),
+    /Unsupported protocol capability features \(coordinates\).*dashscope-omni-vision/,
+  );
 });
 test("publisher validates Origin rewrite declarations independently of the host", () => {
   for (const invalid of [

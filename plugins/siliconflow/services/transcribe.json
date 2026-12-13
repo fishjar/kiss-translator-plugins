@@ -1,0 +1,28 @@
+{
+  "format": "protocol",
+  "handlers": {
+    "transcribe": {
+      "protocol": "openai-audio-transcriptions",
+      "task": "transcribe",
+      "options": {
+        "responseFormat": "omit",
+        "includeLanguage": false,
+        "includeTimestampGranularities": false
+      },
+      "request": {
+        "baseUrl": {
+          "$ref": "config.baseUrl"
+        },
+        "model": {
+          "$ref": "config.model"
+        },
+        "auth": {
+          "type": "bearer",
+          "secret": {
+            "$secret": "apiKey"
+          }
+        }
+      }
+    }
+  }
+}

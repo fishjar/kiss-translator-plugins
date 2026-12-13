@@ -52,7 +52,7 @@ jobs:
             git commit -m "Publish plugin catalog and packages"
             git push origin HEAD:dist
           fi
-      - name: Publish updated plugin ZIPs to GitHub Releases
+      - name: Publish updated plugin JSONs to GitHub Releases
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}

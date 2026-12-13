@@ -98,7 +98,7 @@ test("PCM conversion requires a supported API, validates requests and counts the
     responseType: "asset",
     responseAudio: { encoding: "pcm_s16le", sampleRate: 24000, channels: 1 },
   };
-  for (const version of ["1", 3, undefined]) {
+  for (const version of ["1", 99, undefined]) {
     f.instance.provider.apiVersion = version;
     await assert.rejects(f.ctx.http.request(request), {
       code: "INVALID_REQUEST",

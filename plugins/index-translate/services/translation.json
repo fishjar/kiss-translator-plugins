@@ -1,0 +1,24 @@
+{
+  "format": "protocol",
+  "handlers": {
+    "translate": {
+      "protocol": "openai-chat-completions",
+      "task": "translate",
+      "request": {
+        "baseUrl": {
+          "$ref": "config.baseUrl"
+        },
+        "model": {
+          "$ref": "config.model"
+        },
+        "parameters": {
+          "temperature": 0,
+          "max_tokens": 4096,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        }
+      }
+    }
+  }
+}

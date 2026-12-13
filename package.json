@@ -10,8 +10,5 @@
     "test:protocol": "node scripts/test.cjs protocol",
     "check": "node scripts/check.cjs",
     "test:host": "node scripts/test.cjs host"
-  },
-  "devDependencies": {
-    "fflate": "0.8.3"
   }
 }

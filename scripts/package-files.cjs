@@ -1,7 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const vm = require("node:vm");
-const { unzipSync } = require("fflate");
+const validateRules = require("./declarative-rules.cjs");
 
 const safePath = (value) =>
   typeof value === "string" &&
@@ -59,7 +58,7 @@ function packagePaths(manifest) {
   requireValue(
     !Object.hasOwn(manifest, "manifestVersion") &&
       !Object.hasOwn(manifest, "rulesVersion") &&
-      [1, 2].includes(manifest.apiVersion) &&
+      [1, 2, 3].includes(manifest.apiVersion) &&
       /^[a-z][a-z0-9-]{1,100}$/.test(manifest.id) &&
       validVersion(manifest.version),
     "Invalid manifest identity/version",
@@ -102,11 +101,11 @@ function packagePaths(manifest) {
       "Invalid or duplicate service ID",
     );
     requireValue(
-      ["script", "declarative"].includes(service.implementation?.kind) &&
+      service.implementation?.kind === "declarative" &&
         service.capabilities &&
         !Array.isArray(service.capabilities) &&
         Object.keys(service.capabilities).length,
-      "Missing service implementation/capabilities: " + service.id,
+      "Only declarative services are supported: " + service.id,
     );
     requireValue(
       !Object.hasOwn(service.capabilities, "speak"),
@@ -192,10 +191,18 @@ function packagePaths(manifest) {
         }
       }
     }
-    entries.add(service.implementation.entry);
+    if (service.implementation.entry) entries.add(service.implementation.entry);
   }
-  for (const resource of manifest.resources || []) entries.add(resource.path);
-  if (manifest.icon !== undefined) entries.add(manifest.icon);
+  // 源码目录格式下 resources 为数组（含文件路径）；单文件 JSON 产物下 resources 为内联对象映射
+  if (Array.isArray(manifest.resources)) {
+    for (const resource of manifest.resources) entries.add(resource.path);
+  } else if (manifest.resources !== undefined) {
+    requireValue(
+      manifest.resources && typeof manifest.resources === "object",
+      "Invalid resources declaration",
+    );
+  }
+  if (typeof manifest.icon === "string") entries.add(manifest.icon);
   requireValue([...entries].every(safePath), "Invalid package path");
   return [...entries];
 }
@@ -218,71 +225,82 @@ function validatePackageFiles(files) {
   for (const entry of packagePaths(manifest))
     requireValue(files[entry], "Missing package entry: " + entry);
   for (const service of manifest.services) {
-    const source = Buffer.from(files[service.implementation.entry]).toString(
-      "utf8",
+    requireValue(
+      service.implementation?.kind === "declarative",
+      "Only declarative services are supported: " + service.id,
     );
-    if (service.implementation.kind === "script") {
-      // Parse only. Checking a downloaded ZIP must never execute its script.
-      new vm.Script(source, { filename: service.implementation.entry });
-    } else {
-      const rules = JSON.parse(source);
-      requireValue(
-        ["http", "protocol"].includes(rules.format) &&
-          !Object.hasOwn(rules, "rulesVersion") &&
-          !Object.hasOwn(rules, "manifestVersion") &&
-          rules.handlers &&
-          typeof rules.handlers === "object",
-        "Invalid declarative rules: " + service.id,
-      );
-      require("./declarative-rules.cjs")(rules, [
-        ...(manifest.sharedSettings || []),
-        ...(service.settings || []),
-      ]);
-      for (const [name, descriptor] of Object.entries(service.capabilities)) {
-        requireValue(
-          Object.hasOwn(rules.handlers, descriptor.handler),
-          `Missing handler: ${service.id}/${name}`,
+    const rules = service.implementation.rules
+      ? service.implementation.rules
+      : JSON.parse(
+          Buffer.from(files[service.implementation.entry]).toString("utf8"),
         );
-        if (rules.format === "http")
-          requireValue(
-            !(descriptor.outputModes || []).includes("stream"),
-            "HTTP rules do not support streaming",
-          );
-        if (rules.format === "protocol") {
-          requireValue(
-            (rules.handlers[descriptor.handler].protocol ===
-              "openai-chat-completions" &&
-              [
-                "chat",
-                "translate",
-                "summarize",
-                "detectLanguage",
-                "parseImage",
-                "recognizeText",
-                "analyzeLayout",
-                "dictionary",
-                "suggest",
-                "segmentSubtitle",
-                "evaluate",
-              ].includes(rules.handlers[descriptor.handler].task)) ||
-              (rules.handlers[descriptor.handler].protocol ===
-                "openai-audio-transcriptions" &&
-                name === "transcribe") ||
-              (rules.handlers[descriptor.handler].protocol ===
-                "openai-audio-speech" &&
-                name === "synthesizeSpeech"),
-            `Unsupported protocol task: ${service.id}/${name}`,
-          );
-          requireValue(
-            !(descriptor.outputModes || []).includes("stream") ||
-              ["chat", "translate", "summarize", "dictionary"].includes(name),
-            `Unsupported streaming task: ${name}`,
-          );
-          requireValue(
-            rules.handlers[descriptor.handler].task === name,
-            `Handler task mismatch: ${service.id}/${name}`,
-          );
+    requireValue(
+      ["http", "protocol"].includes(rules.format) &&
+        !Object.hasOwn(rules, "rulesVersion") &&
+        !Object.hasOwn(rules, "manifestVersion") &&
+        rules.handlers &&
+        typeof rules.handlers === "object",
+      "Invalid declarative rules: " + service.id,
+    );
+    validateRules(rules, [
+      ...(manifest.sharedSettings || []),
+      ...(service.settings || []),
+    ]);
+    for (const [name, descriptor] of Object.entries(service.capabilities)) {
+      requireValue(
+        Object.hasOwn(rules.handlers, descriptor.handler),
+        `Missing handler: ${service.id}/${name}`,
+      );
+      if (rules.format === "http")
+        requireValue(
+          !(descriptor.outputModes || []).includes("stream"),
+          "HTTP rules do not support streaming",
+        );
+      if (rules.format === "protocol") {
+        const handlerRule = rules.handlers[descriptor.handler];
+        requireValue(
+          handlerRule.task === name,
+          `Handler task mismatch: ${service.id}/${name}`,
+        );
+        requireValue(
+          validateRules.isAllowedProtocolTask(name, handlerRule.protocol),
+          `Unsupported protocol task: ${service.id}/${name}`,
+        );
+        // 与宿主 validateDeclarativeRules 保持一致：按协议能力矩阵统一校验所有能力特性
+        const support = validateRules.getProtocolCapabilities(
+          name,
+          handlerRule.protocol,
+        );
+        const outputModes = descriptor.outputModes ?? ["complete"];
+        const inputModalities = descriptor.inputModalities ?? ["text"];
+        const unsupported = [];
+        if (descriptor.coordinates && !support.coordinates) {
+          unsupported.push("coordinates");
         }
+        if (descriptor.timestamps && !support.timestamps) {
+          unsupported.push("timestamps");
+        }
+        if (descriptor.batch?.supported && !support.batch) {
+          unsupported.push("batch");
+        }
+        if (
+          !Array.isArray(outputModes) ||
+          !outputModes.every((mode) => mode === "complete" || mode === "stream")
+        ) {
+          unsupported.push("outputModes");
+        } else if (outputModes.includes("stream") && !support.stream) {
+          unsupported.push("stream");
+        }
+        if (
+          !Array.isArray(inputModalities) ||
+          !inputModalities.every((mode) => support.modalities.includes(mode))
+        ) {
+          unsupported.push("inputModalities");
+        }
+        requireValue(
+          unsupported.length === 0,
+          `Unsupported protocol capability features (${unsupported.join(", ")}) for ${service.id}/${name} (${handlerRule.protocol})`,
+        );
       }
     }
   }
@@ -313,21 +331,9 @@ function readPackageDirectory(folder) {
   return files;
 }
 
-function readPackageZip(bytes) {
-  requireValue(bytes.byteLength <= 5 * 1024 * 1024, "Package exceeds 5 MiB");
-  let size = 0,
-    count = 0;
-  const files = unzipSync(bytes, {
-    filter: (entry) => {
-      requireValue(
-        safePath(entry.name) && ++count <= 100,
-        "Invalid archive entry",
-      );
-      size += entry.originalSize;
-      requireValue(size <= 10 * 1024 * 1024, "Unpacked package exceeds 10 MiB");
-      return true;
-    },
-  });
+function readPackageJson(bytes) {
+  requireValue(bytes.byteLength <= 2 * 1024 * 1024, "Package exceeds 2 MiB");
+  const files = { "manifest.json": Buffer.from(bytes) };
   validatePackageFiles(files);
   return files;
 }
@@ -335,5 +341,5 @@ module.exports = {
   packagePaths,
   validatePackageFiles,
   readPackageDirectory,
-  readPackageZip,
+  readPackageJson,
 };

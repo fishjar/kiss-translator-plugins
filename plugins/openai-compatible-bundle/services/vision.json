@@ -1,0 +1,66 @@
+{
+  "format": "protocol",
+  "handlers": {
+    "parseImage": {
+      "protocol": "openai-chat-completions",
+      "task": "parseImage",
+      "request": {
+        "baseUrl": {
+          "$ref": "config.baseUrl"
+        },
+        "model": {
+          "$ref": "config.model"
+        },
+        "auth": {
+          "type": "bearer",
+          "secret": {
+            "$secret": "apiKey"
+          }
+        },
+        "parameters": {
+          "reasoning_effort": {
+            "$if": {
+              "$ref": "config.model",
+              "equals": "gpt-6",
+              "caseInsensitive": true
+            },
+            "then": "low",
+            "else": {
+              "$if": {
+                "$ref": "config.model",
+                "startsWith": [
+                  "gpt-6-",
+                  "gpt-6."
+                ],
+                "caseInsensitive": true
+              },
+              "then": {
+                "$if": {
+                  "$ref": "config.model",
+                  "in": [
+                    "gpt-6-luna",
+                    "gpt-6-sol"
+                  ],
+                  "caseInsensitive": true
+                },
+                "then": "none",
+                "else": {
+                  "$if": {
+                    "$ref": "config.model",
+                    "startsWith": [
+                      "gpt-6-luna-",
+                      "gpt-6-sol-"
+                    ],
+                    "caseInsensitive": true
+                  },
+                  "then": "none",
+                  "else": "low"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -25,21 +25,19 @@ These adapter plugins are maintained by KISS Translator and do not represent end
 
 ## Development and Publishing
 
-Requires Node.js 22. Run `npm ci`, `npm test`, `npm run build`. Artifacts are generated in `dist/`. Each ZIP contains `manifest.json` at its root and only includes implementations and assets, excluding account credentials or development files.
+Requires Node.js 22. Run `npm ci`, `npm run check`, `npm run build`. Artifacts are generated in `dist/` as single-file pure declarative JSON (`dist/<id>/<version>.json`, inlining `manifest`, declarative `rules`, and Base64 icons) with zero `.js` scripts, credentials, or dev files.
 
-Each plugin independently increments its manifest version; overwriting published versions is forbidden. After merging to `main`, GitHub Actions validates and atomically publishes the catalog and versioned ZIPs to the `dist` branch. Legacy version archives are retained; the plugin catalog only points to the latest version of each plugin. Catalog URL:
+Each plugin independently increments its manifest version; overwriting published versions is forbidden. After merging to `main`, GitHub Actions validates and atomically publishes the `schemaVersion: 2` catalog and versioned `.json` files to the `dist` branch. Catalog URL:
 
-https://raw.githubusercontent.com/fishjar/kiss-translator-plugins/dist/catalog.json
+https://raw.githubusercontent.com/fishjar/kiss-translator-plugins/dist/catalog-v2.json
 
-When a plugin is added or its version increases, Actions uploads the same installation ZIP to [GitHub Releases](https://github.com/fishjar/kiss-translator-plugins/releases). Each plugin version has its own release, such as `paddleocr-v1.0.4`. If an upload fails, rerun the publishing workflow from `main` to fill in missing assets for versions in the current catalog.
+Plugins can be installed via the "Provider Plugins" page in KISS Translator or imported locally via **Import JSON**. The official repository contains multiple plugins; do not use the repository root URL as a single-plugin installation URL.
 
-Plugins can be installed via the "Service Plugins" page in KISS Translator or imported after downloading the ZIP. The official repository contains multiple plugins; do not use the repository root URL as a single-plugin installation URL.
+Official plugins declare their required contract with numeric `apiVersion` (`2` for standard declarative rules, `3` for newly added built-in protocols/operators). PaddleOCR, Index-Translate and OpenAI Compatible use whole-image recognition or structured image parsing when supported by the host.
 
-Official plugins declare their required contract with numeric `apiVersion`. Current official packages use API 1. PaddleOCR, Index-Translate and OpenAI Compatible use whole-image recognition or structured image parsing when supported by the host.
+For directory structure, protocol testing, CI publishing steps of new official plugins, and declarative protocol contracts, see the [Plugin Development Guide](docs/plugin-development-guide.en.md).
 
-For directory structure, protocol testing, and CI publishing steps of new official plugins, as well as protocol and SDK contracts, see the [Plugin Development Guide](docs/plugin-development-guide.en.md). [Signed Dictionary](examples/signed-dictionary/README.md) is solely an educational development example and is not distributed as an official service.
-
-External plugin authors can add the `kiss-translator-plugin` topic to public repositories for host auto-discovery; one repository corresponds to one plugin, and the default branch root must contain `manifest.json`. The topic does not imply official verification.
+External plugin authors can add the `kiss-translator-plugin` topic to public repositories for host auto-discovery; one repository corresponds to one plugin, and the default branch root must contain a single-file pure declarative `manifest.json` (all services `kind: "declarative"` with inline `rules`, no `.js` scripts). The topic does not imply official verification.
 
 This project is licensed under the [MIT License](LICENSE). Parts of the source code are migrated from fishjar/kiss-translator, preserving original project and contributor attributions; the host repository license is maintained independently. Release ZIPs include the full license text.
 
@@ -49,7 +47,7 @@ Build and publish only prune retired distribution directories (`example-deepseek
 
 ## Local Validation and Publishing Gate
 
-Only requires this repository and Node.js 22: `npm ci`, `npm run check`, `npm test`, `npm run build`. `check -- <directory or ZIP>` checks a single package; without arguments, it checks all official plugins. Default tests cover packaging and provider adaptation logic, using SDK test doubles without reading or downloading host source code.
+Only requires this repository and Node.js 22: `npm ci`, `npm run check`, `npm run build`. `check -- <directory or JSON>` checks a single package; without arguments, it checks all official plugins.
 
 `npm run test:host` is an optional real host SDK integration test requiring host source code and dependencies, configurable via `KISS_TRANSLATOR_ROOT`. It is not a prerequisite for default CI, packaging, or publishing, nor is it pinned to host branches or commit SHAs. Default tests also verify setting labels in official plugins across all eight languages; this metadata requirement does not restrict third-party plugin loading.
 

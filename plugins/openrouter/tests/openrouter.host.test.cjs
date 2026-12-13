@@ -2,10 +2,9 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { hostRequire, load } = require("../../../tests/support/host.cjs");
-const { zipSync } = hostRequire("fflate");
-const runScript = require("../../../tests/support/script-runner.cjs");
-const { readProviderPackage } = load("providers/package.js");
+const { load } = require("../../../tests/support/host.cjs");
+const { buildPackage } = require("../../../scripts/build.cjs");
+const { parseProviderJson } = load("providers/package.js");
 const { createServiceInstance, projectInstanceConfig } = load(
   "providers/instances.js",
 );
@@ -21,14 +20,7 @@ const root = path.resolve(__dirname, "..");
 const manifest = JSON.parse(
   fs.readFileSync(path.join(root, "manifest.json"), "utf8"),
 );
-const files = Object.fromEntries(
-  [
-    "manifest.json",
-    manifest.icon,
-    ...new Set(manifest.services.map((s) => s.implementation.entry)),
-  ].map((file) => [file, fs.readFileSync(path.join(root, file))]),
-);
-const pack = readProviderPackage(zipSync(files));
+const pack = parseProviderJson(buildPackage(root).bytes);
 
 function fixture(id = "chat-completions", model) {
   const api = createServiceInstance(
@@ -45,7 +37,14 @@ function fixture(id = "chat-completions", model) {
     helpers: providerHelpers,
     secrets: { ref: (key) => ({ key }) },
     options: { streaming: false },
-    assets: { read: async () => Uint8Array.from([0, 1, 127, 128, 255]).buffer },
+    assets: {
+      get: () => ({
+        size: 5,
+        type: "audio/mpeg",
+        arrayBuffer: async () => Uint8Array.from([0, 1, 127, 128, 255]).buffer,
+      }),
+      read: async () => Uint8Array.from([0, 1, 127, 128, 255]).buffer,
+    },
     emit: async (event) => events.push(event),
     http: {
       request: async (request) => {
@@ -56,9 +55,7 @@ function fixture(id = "chat-completions", model) {
   };
   const invoke = (handler, input) => {
     const selected = withDefaultPromptInput(api, handler, input);
-    return api.provider.code
-      ? runScript(api.provider, handler, selected, ctx)
-      : runDeclarative(api.provider, handler, selected, ctx);
+    return runDeclarative(api.provider, handler, selected, ctx);
   };
   return { api, ctx, invoke, calls, events };
 }
@@ -303,7 +300,7 @@ test("streamed provider errors propagate for both chat and translation", async (
     });
   }
 });
-test("packaging is deterministic, produces an installable ZIP and matching official catalog", (t) => {
+test("packaging is deterministic, produces an installable JSON and matching official v2 catalog", (t) => {
   const { createHash } = require("node:crypto");
   const { build } = require("../../../scripts/build.cjs");
   const project = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "openrouter-host-"));
@@ -311,32 +308,18 @@ test("packaging is deterministic, produces an installable ZIP and matching offic
   fs.cpSync(root, path.join(project, "plugins/openrouter"), { recursive: true });
   build(project);
   const dist = path.join(project, "dist");
-  const file = path.join(dist, "openrouter", `${manifest.version}.zip`);
+  const file = path.join(dist, "openrouter", `${manifest.version}.json`);
   const bytes = fs.readFileSync(file);
   build(project);
   assert.deepEqual(fs.readFileSync(file), bytes);
-  const installed = readProviderPackage(new Uint8Array(bytes));
+  const installed = parseProviderJson(bytes);
   assert.equal(installed.manifest.id, "openrouter");
   assert.equal(installed.manifest.version, manifest.version);
   assert.equal(installed.manifest.services.length, 6);
-  const { unzipSync } = hostRequire("fflate");
-  assert.deepEqual(Object.keys(unzipSync(bytes)).sort(), [
-    "LICENSE",
-    "assets/logo.png",
-    "manifest.json",
-    "services/chat.json",
-    "services/decisions.json",
-    "services/speech-mp3.json",
-    "services/speech-pcm.json",
-    "services/transcribe.js",
-  ]);
-  assert.equal(
-    Buffer.from(unzipSync(bytes).LICENSE).toString("utf8"),
-    fs.readFileSync(path.resolve(root, "../../LICENSE"), "utf8").replace(/\r\n/g, "\n"),
-  );
   const catalog = JSON.parse(
-    fs.readFileSync(path.join(dist, "catalog.json"), "utf8"),
+    fs.readFileSync(path.join(dist, "catalog-v2.json"), "utf8"),
   );
+  assert.equal(catalog.schemaVersion, 2);
   const entries = catalog.plugins.filter((item) => item.id === "openrouter");
   assert.equal(entries.length, 1);
   assert.equal(
@@ -346,7 +329,7 @@ test("packaging is deterministic, produces an installable ZIP and matching offic
   assert.equal(entries[0].version, installed.manifest.version);
   assert.equal(
     entries[0].downloadUrl,
-    `https://raw.githubusercontent.com/fishjar/kiss-translator-plugins/dist/openrouter/${manifest.version}.zip`,
+    `https://raw.githubusercontent.com/fishjar/kiss-translator-plugins/dist/openrouter/${manifest.version}.json`,
   );
 });
 

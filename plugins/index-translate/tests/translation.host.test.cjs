@@ -7,7 +7,7 @@ const { getPluginPromptOptions, translationOptions } = load(
 );
 const { createProviderRegistry } = load("providers/registry.js");
 const { upgradeServiceInstance } = load("providers/upgrade.js");
-const { readProviderPackage } = load("providers/package.js");
+const { parseProviderJson } = load("providers/package.js");
 const { buildPackage } = require("../../../scripts/build.cjs");
 const path = require("node:path");
 const { normalizePrompt, resolveApiPromptSettings } = load("config/prompt.js");
@@ -179,8 +179,8 @@ test("Index batch admission rejects more than eight items before executing a req
 });
 
 test("explicit upgrade adds presets while retaining the saved selections and enabled tasks", () => {
-  const pack = readProviderPackage(
-    new Uint8Array(buildPackage(path.resolve(__dirname, "..")).bytes),
+  const pack = parseProviderJson(
+    buildPackage(path.resolve(__dirname, "..")).bytes,
   );
   for (const previousVersion of ["1.0.0", "1.0.1"])
     for (const enabled of [[], ["translate"]]) {

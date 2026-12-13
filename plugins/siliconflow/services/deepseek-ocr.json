@@ -1,0 +1,30 @@
+{
+  "format": "protocol",
+  "handlers": {
+    "parseImage": {
+      "protocol": "openai-chat-completions",
+      "task": "parseImage",
+      "options": {
+        "imageOrder": "before-text",
+        "resultFormat": "text"
+      },
+      "request": {
+        "baseUrl": {
+          "$ref": "config.baseUrl"
+        },
+        "model": {
+          "$ref": "config.model"
+        },
+        "auth": {
+          "type": "bearer",
+          "secret": {
+            "$secret": "apiKey"
+          }
+        },
+        "parameters": {
+          "temperature": 0
+        }
+      }
+    }
+  }
+}

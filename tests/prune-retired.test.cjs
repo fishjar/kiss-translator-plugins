@@ -27,6 +27,7 @@ test("build removes only retired packages after validation and preserves every a
     seed(dist, `${id}/0.0.1.zip`, id);
   }
   for (const id of retired) seed(dist, `${id}/1.0.0.zip`);
+  seed(dist, "catalog.json", JSON.stringify({ schemaVersion: 1, plugins: [] }) + "\n");
   seed(dist, "example-unrelated/keep.txt");
   seed(dist, "unrelated.txt");
   // Invalid packages must not trigger cleanup.
@@ -39,7 +40,11 @@ test("build removes only retired packages after validation and preserves every a
   build(folder);
   build(folder);
   for (const id of retired) assert.ok(!fs.existsSync(path.join(dist, id)));
-  const catalog = JSON.parse(fs.readFileSync(path.join(dist, "catalog.json")));
+  // 历史 v1 目录保持原样，新的声明式目录输出到 catalog-v2.json
+  const legacyCatalog = JSON.parse(fs.readFileSync(path.join(dist, "catalog.json"), "utf8"));
+  assert.deepEqual(legacyCatalog, { schemaVersion: 1, plugins: [] });
+  const catalog = JSON.parse(fs.readFileSync(path.join(dist, "catalog-v2.json"), "utf8"));
+  assert.equal(catalog.schemaVersion, 2);
   assert.deepEqual(catalog.plugins.map((item) => item.id), ["deepseek", "index-translate", "kimi", "llama-cpp", "ollama", "openai-compatible-bundle", "openrouter", "paddleocr", "qianwen", "siliconflow"]);
   for (const { id } of catalog.plugins) assert.equal(fs.readFileSync(path.join(dist, id, "0.0.1.zip"), "utf8"), id);
   for (const file of ["example-unrelated/keep.txt", "unrelated.txt"])

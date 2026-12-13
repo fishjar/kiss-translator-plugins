@@ -4,7 +4,7 @@ const path = require("node:path");
 // Reuse the existing test-only host compiler, without modifying another plugin.
 const { load } = require("../../../tests/support/host.cjs");
 const { buildPackage } = require("../../../scripts/build.cjs");
-const { readProviderPackage } = load("providers/package.js");
+const { parseProviderJson } = load("providers/package.js");
 const { createServiceInstance, projectInstanceConfig } = load(
   "providers/instances.js",
 );
@@ -17,8 +17,8 @@ const { providerHelpers } = load("providers/sdk/index.js");
 const { createTranslationHelpers } = load("providers/sdk/translation.js");
 const { supportsApiCapability } = load("config/serviceSelection.js");
 const manifest = require("../manifest.json");
-const pack = readProviderPackage(
-  new Uint8Array(buildPackage(path.resolve(__dirname, "..")).bytes),
+const pack = parseProviderJson(
+  buildPackage(path.resolve(__dirname, "..")).bytes,
 );
 const models = {
   "chat-completions": "deepseek-ai/DeepSeek-V4.1-Flash",
@@ -69,7 +69,6 @@ function fixture(id = "chat-completions", model) {
     }),
     runners: {
       declarative: runDeclarative,
-      script: require("../../../tests/support/script-runner.cjs"),
     },
   });
   return {

@@ -25,21 +25,19 @@ PaddleOCR 需要 AI Studio Access Token。其他插件的可选 API Key 留空�
 
 ## 开发与发布
 
-需要 Node.js 22。执行 `npm ci`、`npm test`、`npm run build`。产物在 `dist/`，每个 ZIP 的根部包含 Manifest，只收录实现和资源，不包含账号配置或开发文件。
+需要 Node.js 22。执行 `npm ci`、`npm run check`、`npm run build`。产物在 `dist/`，每个插件构建为单文件纯声明式 JSON（`dist/<id>/<version>.json`，内联 `manifest`、声明式 `rules` 与图标 Base64），不包含任何 `.js` 脚本、账号配置或开发文件。
 
-每个插件独立递增 Manifest 版本，禁止覆盖已发布版本。合并到 main 后，Actions 校验并将目录和版本化 ZIP 原子发布到 dist 分支。旧版本安装包保留，插件目录只指向各插件最新版本。目录入口：
+每个插件独立递增 Manifest 版本，禁止覆盖已发布版本。合并到 main 后，Actions 校验并将 `schemaVersion: 2` 目录和版本化 `.json` 原子发布到 `dist` 分支。目录入口：
 
-https://raw.githubusercontent.com/fishjar/kiss-translator-plugins/dist/catalog.json
+https://raw.githubusercontent.com/fishjar/kiss-translator-plugins/dist/catalog-v2.json
 
-新增插件或升版时，Actions 会将同一个安装 ZIP 上传到 [GitHub Releases](https://github.com/fishjar/kiss-translator-plugins/releases)。每个插件版本有独立的发布条目，例如 `paddleocr-v1.0.4`。如果上传失败，可从 `main` 重新运行发布工作流，补齐目录当前版本的附件。
+可在简约翻译的“接口插件”页面直接安装，也可下载单文件 `.json` 后通过「导入 JSON」导入。官方仓库包含多个插件，不能使用仓库根地址作为单插件安装地址。
 
-可在简约翻译的“接口插件”页面安装，也可下载 ZIP 后导入。官方仓库包含多个插件，不能使用仓库根地址作为单插件安装地址。
+官方插件使用数字 `apiVersion` 声明所需契约（纯标准声明式使用 `apiVersion: 2`，使用新增内置协议/算子的插件使用 `apiVersion: 3`）。PaddleOCR、Index-Translate 和 OpenAI 兼容协议可随宿主能力使用整图优先或结构化图片解析。
 
-官方插件使用数字 `apiVersion` 声明所需契约。当前官方包使用 API 1。PaddleOCR、Index-Translate 和 OpenAI 兼容协议可随宿主能力使用整图优先或结构化图片解析。
+新增官方插件的目录结构、协议测试与 CI 发布步骤，以及声明式协议契约，见[插件开发指南](docs/plugin-development-guide.md)。
 
-新增官方插件的目录结构、协议测试与 CI 发布步骤，以及协议和 SDK 契约，见[插件开发指南](docs/plugin-development-guide.md)。[签名词典](examples/signed-dictionary/README.md)仅为开发教学示例，不作为官方服务分发。
-
-外部插件作者可为公开仓库添加 `kiss-translator-plugin` Topic，供宿主自动发现；一个仓库对应一个插件，默认分支根目录必须包含 manifest.json。Topic 不代表官方审核。
+外部插件作者可为公开仓库添加 `kiss-translator-plugin` Topic，供宿主自动发现；一个仓库对应一个插件，默认分支根目录必须包含单文件纯声明式 `manifest.json`（所有服务均为 `kind: "declarative"` 并内联 `rules`，不含 `.js` 脚本）。Topic 不代表官方审核。
 
 本项目采用 [MIT License](LICENSE)。部分源码迁自 fishjar/kiss-translator，保留原项目及贡献者署名；宿主仓库的许可证独立维护。发布 ZIP 包含许可证全文。
 
@@ -49,7 +47,7 @@ https://raw.githubusercontent.com/fishjar/kiss-translator-plugins/dist/catalog.j
 
 ## 本地校验与发布门槛
 
-仅需本仓库和 Node.js 22：`npm ci`、`npm run check`、`npm test`、`npm run build`。`check -- <目录或 ZIP>` 检查单包，不带参数检查所有官方插件。默认测试覆盖打包与供应商适配逻辑，SDK 使用测试替身，不读取或下载宿主源码。
+仅需本仓库和 Node.js 22：`npm ci`、`npm run check`、`npm run build`。`check -- <目录或 JSON>` 检查单包，不带参数检查所有官方插件。
 
 `npm run test:host` 是可选的真实宿主 SDK 集成测试，需额外准备宿主源码和依赖，可用 `KISS_TRANSLATOR_ROOT` 指定位置。它不是默认 CI、打包或发布的前置条件，也不绑定宿主分支或提交 SHA。默认测试还检查官方插件设置标签的八语言完整性，这项元数据要求不限制第三方插件加载。
 

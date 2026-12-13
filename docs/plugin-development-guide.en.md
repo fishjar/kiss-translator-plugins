@@ -1,10 +1,16 @@
-# Network Service Plugin Development Guide (Plugin API 1)
+# Network Service Plugin Development Guide (Pure Declarative Single-File JSON · Plugin API 3)
 
 [English](plugin-development-guide.en.md) | [简体中文](plugin-development-guide.md)
 
-This document is for official and external plugin authors, explaining the files and interfaces required to create, configure, execute, debug, and publish plugins. Basic development does not require cloning the host; new official plugins are developed in this repository according to Section 12.5. Host source code and dependencies are only needed when optionally running real host SDK integration tests.
+This document is for official and external plugin authors, explaining the files and interfaces required to create, configure, execute, debug, and publish **pure declarative single-file JSON plugins**. Basic development does not require cloning the host; new official plugins are developed in this repository according to Section 12.5.
 
-Numeric `apiVersion` defines the manifest, declarative syntax, and SDK capabilities. The host supports integers 1 and 2. Use API 2 for plugins that depend on structured image parsing or script Worker timers. Manifests omit `manifestVersion` and declarative rules omit `rulesVersion`. The rule types are distinguished by `format`.
+> **MV3 Compliance Notice**: To comply with Chrome Web Store Manifest V3 policies banning remotely hosted code and embedded script interpreters, **the host has completely removed `script` plugins, Sval Workers, and `.zip` / folder imports across all platforms**. All official and community plugins must use pure declarative (`kind: "declarative"`) single-file JSON.
+
+Numeric `apiVersion` defines the manifest, declarative syntax, and host built-in protocol capabilities. The host currently supports integers `1`, `2`, and `3`:
+- `apiVersion: 1 / 2`: Backward-compatible pure declarative rules and structured image parsing;
+- `apiVersion: 3`: Declarative conditional operators (`in` / `startsWith`), protocol options (`imageOrder` / `resultFormat` / `responseFormat`), auth-free local services (optional `auth`), and built-in dedicated protocol drivers.
+
+Manifests omit `manifestVersion` and declarative rules omit `rulesVersion`. The rule types are distinguished by `format` (`protocol` / `http`).
 
 For current automated tests, build artifacts, and real browser verification boundaries, see the [Plugin API 1 Acceptance Record](plugin-api-1-acceptance.md).
 
@@ -44,11 +50,10 @@ A single service can implement multiple capabilities without duplicating account
 
 | Implementation Approach | Suitable Scenarios | Execution Mechanism |
 | ----------------------- | ------------------ | ------------------- |
-| `declarative` + `format: "protocol"` | Chat Completions-compatible text chat, translation, full image recognition | Host handles messages, protocol parsing, and streaming events |
-| `declarative` + `format: "http"` | Single fixed HTTP request and fixed JSON mapping, or retrieving audio assets | Host parses fixed value-mapping nodes |
-| `script` | Custom protocols, complex branching, request signing, and custom result transformations | Single-file JS executed inside a Sval Worker |
+| `declarative` + `format: "protocol"` | OpenAI-compatible chat/translation/vision/audio and host built-in fixed protocols (DashScope / PaddleOCR) | Host handles messages, protocol parsing, polling, and streaming events |
+| `declarative` + `format: "http"` | Single fixed HTTP request and fixed JSON mapping, or retrieving audio assets | Host parses fixed safe value-mapping nodes (no script evaluation) |
 
-External packages cannot use `native`. `protocol` is not a field superset of `http` and they cannot be mixed within the same handler; a single package may have different services referencing `http`, `protocol`, and JS files respectively.
+External packages **only allow `declarative`**; `native` and deprecated `script` kinds are forbidden. `protocol` is not a field superset of `http` and cannot be mixed within the same handler, though different services in one plugin may use `protocol` and `http` respectively.
 
 Scenarios save instance IDs (`apiSlug`), which authors do not generate or manage. Available capabilities are determined by the intersection of "Service Declarations ∩ User-Enabled Capabilities", and must satisfy scenario constraints such as coordinates and timestamps. Declaring a capability does not imply that every UI surface provides an entry point for it.
 
@@ -56,9 +61,11 @@ Instances clone implementations, settings fields, capabilities, model catalogs, 
 
 ## 2. Creating Your First Plugin from Scratch
 
-You can also start from the [OpenAI-compatible external plugin demo](https://github.com/fishjar/kiss-translator-plugins-openai-demo). This standalone repository can be installed directly by repository URL or cloned as a development starting point, with no build required. See the [demo README](https://github.com/fishjar/kiss-translator-plugins-openai-demo/blob/main/README.en.md) for installation and configuration. When adapting it into your own plugin, replace the plugin ID and name, adapt the services to your provider's protocol, use numeric `apiVersion: 1`, and test the capabilities you declare.
+You can also start from the [OpenAI-compatible external plugin demo](https://github.com/fishjar/kiss-translator-plugins-openai-demo). Its root `manifest.json` inlines all declarative rules and a Base64 icon, so it can be installed directly via repository URL or local JSON import with no build required. See the [demo README](https://github.com/fishjar/kiss-translator-plugins-openai-demo/blob/main/README.en.md). When adapting it, replace the plugin ID and name, adjust the declarative rules, use `apiVersion: 2` (or `3` when using API 3 operators/protocols), and test the capabilities you declare.
 
-The following two files form a complete plugin providing text chat, batch translation, and streaming output. Assuming the service uses a Chat Completions-compatible protocol capable of outputting ID-mapped translation JSON according to prompts; for other protocols, see Sections 5 and 7. Prior to development, you only need a text editor, a browser extension supporting "Service Plugins", service endpoints, and test credentials; Node.js is only needed for optional self-checks.
+> **Single-file format**:
+> - **Community / standalone plugins**: Inline each service's `rules` inside the root `manifest.json` (`implementation: { kind: "declarative", rules: { ... } }`) and optionally inline `icon` as `{ data, mimeType }`.
+> - **Official plugins repository**: Source directories may split rules into `services/*.json` and icons into `assets/logo.png`; `npm run build` automatically bundles them into a single-file `dist/<id>/<version>.json`.
 
 ### 2.1 Directory Structure
 
@@ -903,9 +910,11 @@ type SpeakResult = { status: "ended" | "interrupted" };
 
 `text` must be non-empty, and `speed` must be positive and finite. Synthesis returns a real asset where both `mimeType` values match; `speak` signifies playback completion. External SDKs have no local playback; network TTS generally implements `synthesizeSpeech` and cannot claim `ended` merely upon generating audio.
 
-## 7. JavaScript and ctx SDK
+## 7. JavaScript and ctx SDK (Deprecated — Historical Archive Only)
 
-### 7.1 Complete Text Implementation
+> **⚠️ Deprecated**: To comply with Chrome Web Store Manifest V3 policies, the host has removed the `script` runner and Sval Worker across all platforms. New and updated plugins **must not use `kind: "script"`**; use declarative rules (Sections 4, 5, and Plugin API 3 below), or add a static built-in protocol driver in `src/providers/protocols/` in the host repository. The remainder of this section is kept for historical reference only.
+
+### 7.1 Legacy Example (No Longer Executable)
 
 Change Section 2 `implementation` to `{"kind": "script", "entry": "services/text.js"}`, set both `outputModes` to `["complete"]`, and use the complete script:
 
@@ -1433,47 +1442,35 @@ VLM presets follow model-specific task instructions: [DeepSeek-OCR examples](htt
 
 | Source | Preparation | Updating |
 | ------ | ----------- | -------- |
-| Official Catalog | Catalog and versioned ZIPs published by CI | Reads versions and SHA-256 from remote catalog |
-| Folder | Select folder containing `manifest.json` at root | Select updated folder or ZIP |
-| Local ZIP | ZIP root contains `manifest.json` | Select updated ZIP or folder |
-| HTTPS ZIP | Direct link, no authentication or redirects required | Checks recorded URL |
-| Public GitHub | Repository root contains Manifest and executable files | Queries default branch, archives pinned SHA |
+| Official Catalog | `schemaVersion: 2` catalog and versioned `.json` files published by CI | Reads versions and SHA-256 from remote catalog |
+| Local JSON | Single pure declarative `manifest.json` (inline `rules` and optional icon) | Choose updated JSON |
+| HTTPS JSON | Direct single-file JSON link, no auth or redirects | Checks recorded URL |
+| Public GitHub | Default branch root contains single-file declarative `manifest.json` | Fetches `HEAD/manifest.json` directly |
 
-GitHub imports use repository root URLs (e.g. `https://github.com/owner/repo`), supporting trailing slashes or `.git`, but rejecting `tree`/`blob`, subdirectories, private repositories, or tokens. The installer does not run npm or build tools; providing TypeScript source files alone is insufficient. Archiving strips one wrapping directory without searching subprojects; prevent large development dependencies from entering the archive.
-
-Folder imports save the snapshot at import time without retaining filesystem paths, directory handles, or watching file changes. HTTPS downloads have a 60-second overall timeout and can be canceled during download and verification without persisting templates or index records.
+GitHub imports use repository root URLs (e.g. `https://github.com/owner/repo`), mapped directly to `https://raw.githubusercontent.com/<owner>/<repo>/HEAD/manifest.json` (**no `.zip` or GitHub archive download**). HTTPS downloads have a 60-second overall timeout and can be canceled cleanly.
 
 ### 12.2 Network Scope, Synchronization, and Uninstallation
 
-Plugins require no manual permission prompts and are ready after configuration. The plugin list displays fixed network addresses; API base URLs are edited in service settings; actual requests are bounded by each service snapshot's declared scope. Normal setting edits affect new tasks only; disabling or deleting a service aborts that instance's active tasks across all pages.
+Plugins require no manual permission prompts and are ready after configuration. The plugin list displays fixed network addresses; API base URLs are edited in service settings; actual requests are bounded by each service snapshot's declared scope.
 
-Templates and icons are stored locally; index records and instances synchronize via host settings mechanisms; valid service snapshots synced to new devices require no re-authorization. Missing templates affect adding new instances and previews, but do not affect existing snapshot execution. GitHub restoration uses recorded SHAs and does not equal updating to the latest commit; if local files are missing, re-select the file or folder.
-
-Uninstallation removes templates and sync index entries while preserving instances and configurations. To stop execution, disable or delete the corresponding service instances.
+Templates and icons are stored locally; index records and instances synchronize via host settings mechanisms. Uninstallation removes templates and sync index entries while preserving instances and configurations.
 
 ### 12.3 Upgrades
 
 1. Keep plugin and service IDs stable; increment three-part `version` when modifying content.
-2. Identical versions with matching fingerprints require no update; same version with altered content or downgrades is rejected; fingerprints represent canonicalized executable content free from compression or outer folder variance.
-3. Confirm "Update Plugin": the dialog displays old/new versions, sources, and changes in network addresses, endpoint fields, services, and capabilities. If the old template is missing, incomplete comparison is noted. Existing instances maintain their original snapshots.
-4. Updating templates does not alter existing instances; existing tests run against original implementations.
-5. Upgrading existing instances shows field types, secret attributes, required/range constraints, model catalogs, and default prompt changes, listing settings that cannot be copied. Prompts can be expanded, and known secrets are masked. Creating the updated instance copies compatible fields and still-supported capabilities; newly introduced capabilities are not auto-enabled.
-6. Save configurations and test the new version, then replace references across scenarios while retaining old instances.
-
-When field types or secret attributes change, compatibility of old values is not guaranteed. Modifying or deleting service IDs breaks standard upgrade mappings; the SDK provides no arbitrary configuration migration scripts.
+2. Identical versions with matching fingerprints require no update; same version with altered content or downgrades is rejected.
+3. Confirm "Update Plugin" to update the local template; existing instances keep their snapshots until explicitly upgraded.
+4. For legacy `script` instances, update the plugin to its declarative version and upgrade the service instance to retain API keys, models, and scenario bindings seamlessly.
 
 ### 12.4 Publishing
 
-Release packages contain the Manifest, entry files, resources, icons, and the MIT LICENSE, excluding credentials, personal settings, `node_modules`, build caches, or local paths. The README documents protocols, capabilities, configurations, and version histories. Verify real calls locally before creating ZIPs; GitHub distribution requires verifying installation and updates via repository root URLs. Services with different protocols should specify their respective required base URLs.
+Single-file release JSON inlines `manifest`, declarative `rules`, optional `resources`, and Base64 `icon` (≤ 256 KiB, total ≤ 2 MiB), with zero `.js` scripts, credentials, or dev files.
 
 ### 12.5 Adding New Official Plugins in This Repository
 
-Official plugins are maintained by KISS Translator and listed alongside external plugins on the host page without switching tabs. Lists only load metadata without installing automatically; both official and external plugins require clicking to install over the network. Official status indicates maintenance by this project and does not imply vendor endorsement.
-
-1. Create `manifest.json`, `services/`, and `README.md` under `plugins/<plugin-id>/`, with an initial version typically `1.0.0`. The folder name must match the stable plugin ID; each directory represents an independent package. Educational samples go into `examples/` and are not included in the official catalog.
-2. Split services by models and endpoints, declaring genuine capabilities; prioritize declarative `protocol`, use `http` for fixed single-request mappings, and use `script` when filename handling, message ordering, or result transformation requires logic. Model catalogs, default prompts, and localized names/field descriptions are maintained within the plugin without modifying host interfaces.
-3. Add standalone `*.test.cjs` adapter tests under `plugins/<plugin-id>/tests/`, using SDK test doubles to verify vendor parameters, message structures, asset transforms, and error handling (refer to [SiliconFlow Tests](../plugins/siliconflow/tests/siliconflow.test.cjs)). Tests requiring real host SDKs must be named `*.host.test.cjs` and executed via optional `npm run test:host`; default tests must never import host source code directly or indirectly. Standalone unit tests do not prove SDK or browser behavior.
-4. Run basic checks and builds in the repository root:
+1. Create `manifest.json`, `services/*.json`, and `README.md` under `plugins/<plugin-id>/`.
+2. Declare genuine capabilities using declarative `protocol` or `http` rules only (`.js` script entries are forbidden). For new multi-step protocols, add a static protocol driver under `src/providers/protocols/` in the host repo.
+3. Validate and build:
 
    ```sh
    npm ci
@@ -1482,20 +1479,13 @@ Official plugins are maintained by KISS Translator and listed alongside external
    npm run build
    ```
 
-   Requires only Node.js 22 and this repository's dependencies. `npm test` automatically runs root packaging regressions and plugin `*.test.cjs` adapter tests, excluding `*.host.test.cjs`; live vendor tests run explicitly and separately. Packaging, default tests, and CI do not read or download host source code.
-
-5. For additional host SDK verification, set `KISS_TRANSLATOR_ROOT` and run `npm run test:host` (not a release blocker). Shared host loaders and Sval adapters reside in `tests/support/`, while vendor test cases stay in plugin directories. Import ZIPs or plugin folders into extensions for acceptance testing; run minimal live requests per service when credentials exist, or document unverified status when credentials are unavailable. Never commit keys to source code, logs, or release packages. Record standalone tests, host integration, live vendor calls, and browser acceptance separately.
-6. Verify `dist/<plugin-id>/<version>.zip` and `dist/catalog.json`. Build scripts scan `plugins/`, packaging Manifest-referenced files, resources, icons, and the root MIT LICENSE, generating catalog entries and ZIP SHA-256 hashes automatically without manual editing; READMEs and test files are excluded from packages.
-7. Modifying published package contents requires incrementing the plugin's three-part Manifest version; overwriting or downgrading released versions is forbidden. The build uses deterministic file ordering and timestamps for reproducibility; local `dist/` is git-ignored and not committed.
-8. Upon merging to `main`, [GitHub Actions](../.github/workflows/publish.yml) executes unified checks, packaging regressions, standalone adapter tests, and builds, restoring historical archives and publishing to the `dist` branch; pull requests only validate without publishing. After release, inspect the [Public Catalog](https://raw.githubusercontent.com/fishjar/kiss-translator-plugins/dist/catalog.json), download the new ZIP, verify its SHA-256, and confirm plugin ID, version, and installability.
-
-**Validation hashes are governed by CI-published catalogs and actual ZIPs.** The host fetches the official catalog dynamically and validates ZIPs without embedding packages, catalog snapshots, or release hashes in host source code; adding or updating plugins compatible with the existing SDK requires no host code changes or releases. Clients may cache catalogs and save verification hashes of installed packages for restoration checks.
-
-The official repository contains multiple plugins; do not use the repository root URL as a single-plugin install URL. Install via the official catalog or using standalone ZIPs; during development, import individual `plugins/<plugin-id>/` folders. Updating templates will not alter existing service instances.
+4. Verify `dist/<plugin-id>/<version>.json`, `dist/<plugin-id>/<version>.icon.png`, and `dist/catalog-v2.json` (`schemaVersion: 2`).
+5. Increment the three-part version for any content change; local `dist/` is git-ignored.
+6. Upon merging to `main`, [GitHub Actions](../.github/workflows/publish.yml) runs `check`, `test`, and `build`, publishes to the `dist` branch, and uploads updated `.json` files to GitHub Releases.
 
 ### 12.6 External Plugin Discovery
 
-External authors can add the `kiss-translator-plugin` topic to public GitHub repositories for host auto-discovery; topics do not imply official verification. One external repository corresponds to one plugin, and the default branch root must contain `manifest.json` and executable files. Plugins without topics can still be imported via repository URLs, HTTPS ZIPs, ZIP files, or folders.
+External authors can add the `kiss-translator-plugin` topic to public GitHub repositories for host auto-discovery. One repository corresponds to one plugin, and its default branch root must contain a single-file pure declarative `manifest.json` (all services `kind: "declarative"` with inline `rules`, no `.js` scripts).
 
 ## 13. Debugging and Troubleshooting
 
@@ -1674,4 +1664,13 @@ Results may contain original `text` and `format`, `translation: {text,targetLang
 
 The image/screenshot scene reuses valid translations and translates only missing items with available source text. Recognition-only never invokes fallback. Prompts request outputs; capability declarations do not. Verify the actual model, especially coordinate quality. No default layout preset is supplied.
 
-Packages that rely on these features declare `apiVersion: 2`. Publish them after a host supporting API 2 is available. Script Workers provide bounded one-shot `setTimeout` and `clearTimeout` for polling cloud jobs. Point `KISS_TRANSLATOR_ROOT` at a compatible host checkout and run `npm run test:host` during development.
+Packages that rely on these features declare `apiVersion: 2`. Publish them after a host supporting API 2 is available.
+
+## Pure Declarative Single-File JSON & Built-in Protocol Extensions (Plugin API 3)
+
+For full Chrome Web Store MV3 compliance, `apiVersion: 3` standardizes all plugins on **pure declarative single-file JSON** and introduces the following safe host-side capabilities (no `eval`, no arbitrary regex, no external scripts):
+
+1. **Conditional Matchers (`$if`)**: Supports `in: string[]`, `startsWith: string[]` (up to 64 items), and `caseInsensitive: boolean` on non-secret `text` / `select` fields (e.g., `config.model`).
+2. **Protocol Options (`rule.options`)**: `imageOrder` (`"before-text" | "after-text"`), `resultFormat` (`"text" | "markdown"`), and `responseFormat` (`"default" | "json" | "verbose_json" | "omit"`).
+3. **Optional Auth**: `request.auth` may be omitted for auth-free local endpoints.
+4. **Built-in Fixed Protocol Drivers**: `openai-audio-transcriptions-json`, `dashscope-multimodal-asr`, `dashscope-omni-transcribe`, `dashscope-omni-vision`, `dashscope-mt-uni`, and `paddleocr-async-v2`.

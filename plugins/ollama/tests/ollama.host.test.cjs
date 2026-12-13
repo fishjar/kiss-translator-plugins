@@ -15,7 +15,7 @@ const stream = (text, terminal = true) => new Response(
 
 test("two services preserve compatible prompts and use editable local defaults", () => {
   assert.equal(manifest.id, "ollama");
-  assert.equal(manifest.version, "1.0.0");
+  assert.equal(manifest.version, "1.1.0");
   assert.deepEqual(manifest.services.map((s) => s.id), ["chat-completions", "vision"]);
   assert.equal(manifest.sharedSettings.find((f) => f.key === "apiKey").required, undefined);
   for (const service of manifest.services) {

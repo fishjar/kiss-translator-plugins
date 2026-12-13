@@ -11,8 +11,8 @@
     "vi": "Qianwen AI",
     "ru": "Qianwen AI"
   },
-  "version": "1.1.0",
-  "apiVersion": 1,
+  "version": "1.2.0",
+  "apiVersion": 3,
   "icon": "assets/logo.png",
   "description": "通过千问 AI 平台进行对话、翻译、语音识别和图片全文识别。",
   "descriptionI18n": {
@@ -29,7 +29,9 @@
     "network": [
       "https://maas.qianwenaiapi.com"
     ],
-    "endpointFields": ["baseUrl"]
+    "endpointFields": [
+      "baseUrl"
+    ]
   },
   "sharedSettings": [
     {
@@ -265,17 +267,26 @@
         "ru": "Перевод текста (Qwen-MT-Uni)"
       },
       "implementation": {
-        "kind": "script",
-        "entry": "services/mt-uni.js"
+        "kind": "declarative",
+        "entry": "services/mt-uni.json"
       },
       "capabilities": {
         "translate": {
           "handler": "translate",
-          "batch": { "supported": true },
-          "outputModes": ["complete"]
+          "batch": {
+            "supported": true
+          },
+          "outputModes": [
+            "complete"
+          ]
         }
       },
-      "models": [{ "id": "qwen-mt-uni", "name": "Qwen-MT-Uni" }],
+      "models": [
+        {
+          "id": "qwen-mt-uni",
+          "name": "Qwen-MT-Uni"
+        }
+      ],
       "allowCustomModel": false,
       "settings": [
         {
@@ -328,8 +339,8 @@
         "ru": "Распознавание речи (с метками времени)"
       },
       "implementation": {
-        "kind": "script",
-        "entry": "services/media.js"
+        "kind": "declarative",
+        "entry": "services/asr.json"
       },
       "capabilities": {
         "transcribe": {
@@ -498,8 +509,8 @@
         "ru": "Мультимодальное распознавание"
       },
       "implementation": {
-        "kind": "script",
-        "entry": "services/media.js"
+        "kind": "declarative",
+        "entry": "services/omni.json"
       },
       "capabilities": {
         "parseImage": {

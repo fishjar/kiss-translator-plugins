@@ -41,7 +41,7 @@ JSON selects `openai-chat-completions` protocol and `chat` / `translate` tasks; 
 
 ## Image Text Extraction (VLM)
 
-After importing the updated plugin ZIP, select DeepSeek's Image Text Extraction (VLM) under Service Configuration → Add → Plugin Service. Enter your DeepSeek API key, save, and select the instance for image recognition. Each instance has its own API base URL and credentials.
+After importing the updated single-file JSON plugin, select DeepSeek's Image Text Extraction (VLM) under Service Configuration → Add → Plugin Service. Enter your DeepSeek API key, save, and select the instance for image recognition. Each instance has its own API base URL and credentials.
 
 The service defaults to `deepseek-flash` with thinking disabled. You can enter a compatible model ID that supports image input. Preview the default Plain text recognition prompt in the plugin list. The service extracts visible text from screenshots and scanned pages in document mode, without coordinates. [DeepSeek Vision guide](https://api-docs.deepseek.com/guides/vision/)
 
